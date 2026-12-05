@@ -74,7 +74,7 @@ export function EndGameScreen() {
   const handleHome = () => navigate('/');
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 py-8">
+    <div className="h-screen bg-background flex flex-col overflow-y-auto px-6 py-8">
       <motion.div
         className="w-full max-w-md flex flex-col items-center gap-5"
         initial={{ opacity: 0, scale: 0.9 }}
@@ -85,7 +85,7 @@ export function EndGameScreen() {
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1, rotate: [0, -10, 10, 0] }}
-          transition={{ delay: 0.2, duration: 0.5 }}
+          transition={{ delay: 0.2, duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
         >
           <Trophy size={80} className="text-warning" />
         </motion.div>
@@ -94,8 +94,8 @@ export function EndGameScreen() {
         {winner && (
           <div className="flex flex-col items-center gap-2">
             <PlayerAvatar name={winner.name} avatarUrl={winner.avatarUrl} size="xl" />
-            <h1 className="text-4xl font-black text-text-primary">{winner.nickname || winner.name}</h1>
-            <p className="text-text-secondary text-lg">wint het potje!</p>
+            <h1 className="text-4xl font-semibold text-text-primary">{winner.nickname || winner.name}</h1>
+            <p className="text-text-secondary text-lg">wint het potje</p>
           </div>
         )}
 
@@ -108,7 +108,7 @@ export function EndGameScreen() {
               <div key={pid} className="flex items-center gap-3">
                 <PlayerAvatar name={p?.name ?? '?'} avatarUrl={p?.avatarUrl} size="sm" />
                 <span className="flex-1 text-text-primary font-semibold">{p?.nickname || p?.name}</span>
-                <span className={`font-bold text-lg ${pid === snapshot.winnerId ? 'text-accent' : 'text-text-secondary'}`}>
+                <span className={`font-semibold text-lg ${pid === snapshot.winnerId ? 'text-accent' : 'text-text-secondary'}`}>
                   {legsWon} {legsWon === 1 ? 'leg' : 'legs'}
                 </span>
                 {pid === snapshot.winnerId && <Trophy size={16} className="text-warning" />}
@@ -122,9 +122,9 @@ export function EndGameScreen() {
           {showH2HPrompt && savedRecord && (
             <motion.div
               className="w-full"
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35 }}
+              transition={{ delay: 0.35, duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
             >
               {h2hChoice === null ? (
                 <div className="w-full bg-surface rounded-2xl p-4">
@@ -134,18 +134,18 @@ export function EndGameScreen() {
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onPointerDown={() => handleH2HChoice(true)}
-                      className="flex flex-col items-center gap-1.5 bg-accent/10 border-2 border-accent rounded-xl py-3 px-2 touch-manipulation active:scale-95 transition-transform"
+                      className="flex flex-col items-center gap-1.5 bg-accent/10 border-2 border-accent rounded-xl py-3 px-2 touch-manipulation transition-transform"
                     >
                       <BarChart2 size={20} className="text-accent" />
-                      <span className="text-accent font-bold text-sm">Ja, meetellen</span>
+                      <span className="text-accent font-semibold text-sm">Ja, meetellen</span>
                       <span className="text-text-secondary text-xs text-center leading-tight">Telt mee in H2H</span>
                     </button>
                     <button
                       onPointerDown={() => handleH2HChoice(false)}
-                      className="flex flex-col items-center gap-1.5 bg-surface2 border-2 border-transparent rounded-xl py-3 px-2 touch-manipulation active:scale-95 transition-transform"
+                      className="flex flex-col items-center gap-1.5 bg-surface2 border-2 border-transparent rounded-xl py-3 px-2 touch-manipulation transition-transform"
                     >
                       <Dumbbell size={20} className="text-text-secondary" />
-                      <span className="text-text-primary font-bold text-sm">Oefenpotje</span>
+                      <span className="text-text-primary font-semibold text-sm">Oefenpotje</span>
                       <span className="text-text-secondary text-xs text-center leading-tight">Telt niet mee in H2H</span>
                     </button>
                   </div>

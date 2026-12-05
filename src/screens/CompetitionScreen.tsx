@@ -38,11 +38,11 @@ function H2HCard({ record, players, hideSuffix = false }: { record: H2HRecord; p
 
           <div className="flex-1 text-center">
             <div className="flex items-center justify-center gap-2">
-              <span className={`text-3xl font-black tabular ${record.player1Wins > record.player2Wins ? 'text-accent' : 'text-text-primary'}`}>
+              <span className={`text-3xl font-semibold tabular ${record.player1Wins > record.player2Wins ? 'text-accent' : 'text-text-primary'}`}>
                 {record.player1Wins}
               </span>
               <span className="text-text-secondary text-lg">–</span>
-              <span className={`text-3xl font-black tabular ${record.player2Wins > record.player1Wins ? 'text-accent' : 'text-text-primary'}`}>
+              <span className={`text-3xl font-semibold tabular ${record.player2Wins > record.player1Wins ? 'text-accent' : 'text-text-primary'}`}>
                 {record.player2Wins}
               </span>
             </div>
@@ -61,8 +61,8 @@ function H2HCard({ record, players, hideSuffix = false }: { record: H2HRecord; p
 
         {/* Win bar */}
         <div className="flex h-2 rounded-full overflow-hidden gap-0.5">
-          <div className="bg-accent rounded-l-full transition-all" style={{ width: `${p1Pct}%` }} />
-          <div className="bg-surface2 rounded-r-full transition-all" style={{ width: `${p2Pct}%` }} />
+          <div className="bg-accent rounded-l-full transition-[width] duration-300" style={{ width: `${p1Pct}%` }} />
+          <div className="bg-surface2 rounded-r-full transition-[width] duration-300" style={{ width: `${p2Pct}%` }} />
         </div>
         <div className="flex justify-between mt-1">
           <span className="text-xs text-accent font-semibold">{p1Pct}%</span>
@@ -83,23 +83,23 @@ function H2HCard({ record, players, hideSuffix = false }: { record: H2HRecord; p
               {!hideSuffix && (
                 <div className="flex justify-between text-sm">
                   <div className="text-left">
-                    <span className="text-accent font-bold">{record.player1Avg.toFixed(1)}</span>
+                    <span className="text-accent font-semibold">{record.player1Avg.toFixed(1)}</span>
                     <span className="text-text-secondary ml-1 text-xs">gem.</span>
                   </div>
                   <span className="text-text-secondary text-xs self-center">3-pijl gemiddelde</span>
                   <div className="text-right">
                     <span className="text-text-secondary ml-1 text-xs">gem.</span>
-                    <span className="text-accent font-bold ml-1">{record.player2Avg.toFixed(1)}</span>
+                    <span className="text-accent font-semibold ml-1">{record.player2Avg.toFixed(1)}</span>
                   </div>
                 </div>
               )}
               {!hideSuffix && (record.player1BestLeg > 0 || record.player2BestLeg > 0) && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-text-primary font-bold">
+                  <span className="text-text-primary font-semibold">
                     {record.player1BestLeg > 0 ? `${record.player1BestLeg} pijlen` : '—'}
                   </span>
                   <span className="text-text-secondary text-xs self-center">beste leg</span>
-                  <span className="text-text-primary font-bold">
+                  <span className="text-text-primary font-semibold">
                     {record.player2BestLeg > 0 ? `${record.player2BestLeg} pijlen` : '—'}
                   </span>
                 </div>
@@ -128,13 +128,13 @@ export function CompetitionScreen() {
   const cricketH2H = getCricketH2HRecords(games, playerIds);
 
   return (
-    <div className="h-screen bg-background flex flex-col">
+    <div className="h-screen bg-background flex flex-col pt-safe-top pb-safe-bottom">
       {/* Header */}
       <div className="flex items-center gap-3 px-6 pt-8 pb-3 shrink-0">
         <button onPointerDown={() => navigate('/')} className="p-2 touch-manipulation">
           <ArrowLeft size={24} className="text-text-primary" />
         </button>
-        <h1 className="text-2xl font-bold text-text-primary flex-1">Onderlinge Stand</h1>
+        <h1 className="text-2xl font-semibold text-text-primary flex-1">Onderlinge stand</h1>
       </div>
 
       {/* Tabs */}
@@ -149,12 +149,12 @@ export function CompetitionScreen() {
           onPointerDown={() => setTab('cricket')}
           className={`flex-1 py-2.5 rounded-xl text-sm font-semibold touch-manipulation flex items-center justify-center gap-2 ${tab === 'cricket' ? 'bg-accent text-black' : 'bg-surface2 text-text-secondary'}`}
         >
-          🏏 Cricket H2H
+          Cricket onderling
         </button>
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto px-6 pb-8">
+      <div className="flex-1 overflow-y-auto px-6 pb-8" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 2.5rem)' }}>
         {loading && (
           <p className="text-text-secondary text-center py-12">Laden...</p>
         )}
@@ -163,7 +163,7 @@ export function CompetitionScreen() {
         {!loading && tab === 'duels' && (
           <motion.div
             key="duels"
-            initial={{ opacity: 0, x: -20 }}
+            initial={{ opacity: 0, x: 8 }}
             animate={{ opacity: 1, x: 0 }}
             className="space-y-3"
           >
@@ -189,15 +189,14 @@ export function CompetitionScreen() {
         {!loading && tab === 'cricket' && (
           <motion.div
             key="cricket"
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 8 }}
             animate={{ opacity: 1, x: 0 }}
             className="space-y-3"
           >
             {cricketH2H.length === 0 ? (
               <div className="text-center text-text-secondary py-12">
-                <span className="text-4xl block mb-3">🏏</span>
-                <p>Nog geen cricket gespeeld.</p>
-                <p className="text-sm mt-1">Speel een Cricket-potje met meerdere spelers.</p>
+                <p>Nog geen cricket gespeeld</p>
+                <p className="text-sm mt-1">Speel een cricketpotje met twee of meer spelers</p>
               </div>
             ) : (
               cricketH2H.map(record => (

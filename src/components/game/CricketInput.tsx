@@ -76,7 +76,7 @@ export function CricketInput() {
         <table className="w-full text-center text-sm">
           <thead>
             <tr className="text-text-secondary">
-              <th className="px-2 py-1 text-left text-xs uppercase tracking-wide">Doel</th>
+              <th className="px-2 py-1 text-left text-xs">Doel</th>
               {game.playerIds.map(pid => {
                 const p = players.find(x => x.id === pid);
                 return (
@@ -97,7 +97,7 @@ export function CricketInput() {
               const isCurrentTarget = openTargets[0] === t;
               return (
                 <tr key={tLabel} className={isCurrentTarget ? 'bg-accent/10' : ''}>
-                  <td className={`px-2 py-1 text-left font-bold text-sm ${isCurrentTarget ? 'text-accent' : 'text-text-secondary'}`}>
+                  <td className={`px-2 py-1 text-left font-semibold text-sm ${isCurrentTarget ? 'text-accent' : 'text-text-secondary'}`}>
                     {tLabel}
                   </td>
                   {game.playerIds.map(pid => {
@@ -125,13 +125,13 @@ export function CricketInput() {
       <div className="bg-surface rounded-2xl p-4">
         <div className="flex items-center justify-between mb-3">
           <span className="text-text-secondary text-sm font-semibold">Raakschoten invoeren</span>
-          <span className={`text-lg font-black tabular ${totalDarts === 3 ? 'text-accent' : 'text-text-primary'}`}>
+          <span className={`text-lg font-semibold tabular ${totalDarts === 3 ? 'text-accent' : 'text-text-primary'}`}>
             {totalDarts}/3 pijlen
           </span>
         </div>
 
         {openTargets.length === 0 ? (
-          <p className="text-center text-accent font-bold py-2">Alle doelen afgevinkt! 🎯</p>
+          <p className="text-center text-accent font-semibold py-2">Alle doelen afgevinkt</p>
         ) : (
           <div className="space-y-2">
             {openTargets.map((t, idx) => {
@@ -148,7 +148,7 @@ export function CricketInput() {
                   className={`flex items-center gap-2 py-2 px-3 rounded-xl ${isFirst ? 'bg-accent/10 border border-accent/30' : 'bg-surface2'}`}
                 >
                   {/* Target label */}
-                  <span className={`font-black text-xl w-12 tabular shrink-0 ${isFirst ? 'text-accent' : 'text-text-primary'}`}>
+                  <span className={`font-semibold text-xl w-12 tabular shrink-0 ${isFirst ? 'text-accent' : 'text-text-primary'}`}>
                     {label}
                   </span>
 
@@ -175,7 +175,7 @@ export function CricketInput() {
                           key={opt.value}
                           onPointerDown={() => !disabled && selectHits(t, opt.value)}
                           disabled={disabled}
-                          className={`w-10 h-10 rounded-xl text-sm font-bold touch-manipulation transition-colors ${
+                          className={`w-10 h-10 rounded-xl text-sm font-semibold touch-manipulation transition-colors ${
                             isSelected
                               ? 'bg-accent text-black'
                               : disabled

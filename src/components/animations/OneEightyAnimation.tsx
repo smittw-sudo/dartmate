@@ -7,6 +7,8 @@ interface OneEightyAnimationProps {
   onDone: () => void;
 }
 
+const EASE = [0.2, 0.8, 0.2, 1] as const;
+
 export function OneEightyAnimation({ visible, playerName, onDone }: OneEightyAnimationProps) {
   useEffect(() => {
     if (visible) {
@@ -19,48 +21,41 @@ export function OneEightyAnimation({ visible, playerName, onDone }: OneEightyAni
     <AnimatePresence>
       {visible && (
         <motion.div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center pointer-events-none"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/75 pointer-events-none"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
         >
           <motion.div
-            className="text-9xl font-black text-accent drop-shadow-2xl"
-            initial={{ scale: 0.3, rotate: -10 }}
-            animate={{ scale: [0.3, 1.3, 1.0], rotate: [-10, 5, 0] }}
-            transition={{ duration: 0.5, times: [0, 0.6, 1] }}
+            className="score-display text-accent leading-none text-[clamp(120px,32vw,220px)]"
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.25, ease: EASE }}
           >
-            180!
+            180
           </motion.div>
+
+          {/* Drie pijlen, drie keer triple 20 */}
           <motion.div
-            className="text-2xl text-white mt-4 font-bold"
-            initial={{ opacity: 0, y: 20 }}
+            className="flex gap-2 mt-4"
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
+            transition={{ delay: 0.15, duration: 0.2, ease: EASE }}
+          >
+            {[0, 1, 2].map(i => (
+              <span key={i} className="score-display text-xl px-3 py-1 rounded-lg bg-accent/15 text-accent">T20</span>
+            ))}
+          </motion.div>
+
+          <motion.div
+            className="text-2xl text-text-primary mt-6 font-semibold"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.25, duration: 0.2 }}
           >
             {playerName}
           </motion.div>
-
-          {/* Confetti dots */}
-          {Array.from({ length: 20 }).map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute w-3 h-3 rounded-full"
-              style={{
-                backgroundColor: i % 3 === 0 ? '#00C853' : i % 3 === 1 ? '#FFD700' : '#FF3B30',
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-              }}
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{
-                opacity: [0, 1, 0],
-                scale: [0, 1.5, 0],
-                y: [0, -80 - Math.random() * 60],
-                x: [(Math.random() - 0.5) * 100],
-              }}
-              transition={{ delay: Math.random() * 0.3, duration: 1.5 }}
-            />
-          ))}
         </motion.div>
       )}
     </AnimatePresence>

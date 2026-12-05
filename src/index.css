@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+/* Scorebordcijfers: Barlow Condensed, lokaal meegeleverd zodat het ook zonder internet werkt (SIL OFL) */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-latin-900-normal.woff2') format('woff2');
+}
+
 @theme {
   --color-background: #0D0D0D;
   --color-surface: #1A1A1A;
@@ -13,6 +29,12 @@
   --color-inactive: #3A3A3C;
 
   --font-mono: 'Courier New', Courier, monospace;
+
+  /* Safe area spacing — werkt als pt-safe-top, pb-safe-bottom etc. */
+  --spacing-safe-top:    env(safe-area-inset-top, 0px);
+  --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --spacing-safe-left:   env(safe-area-inset-left, 0px);
+  --spacing-safe-right:  env(safe-area-inset-right, 0px);
 }
 
 * {
@@ -45,13 +67,27 @@ button, a, [role="button"] {
 /* Tabular numbers voor scores */
 .tabular { font-variant-numeric: tabular-nums; }
 
+/* Scorebord-font voor grote getallen */
+.score-display {
+  font-family: 'Barlow Condensed', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Prevent double-tap zoom */
 input, button, select, textarea {
   touch-action: manipulation;
 }
 
-/* Scrollable containers */
+/* Smooth iOS momentum-scroll op alle scrollbare containers */
+.overflow-y-auto {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* Legacy scroll utility */
 .scroll-y {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }

@@ -44,10 +44,10 @@ export function Frustration() {
     const val = parseInt(scoringInput, 10);
     setScoringInput('');
     if (isNaN(val) || val < currentLevel.minScore) {
-      setMessage(`❌ Te weinig — je hebt ${currentLevel.minScore}+ nodig met 2 pijlen`);
+      setMessage(`Te weinig, je hebt ${currentLevel.minScore}+ nodig met 2 pijlen`);
       setAttempts(a => a + 1);
     } else {
-      setMessage(`✅ Goed! Nu op ${currentLevel.label}`);
+      setMessage(`Goed, nu op ${currentLevel.label}`);
       setStage('doubling');
     }
   }
@@ -59,11 +59,11 @@ export function Frustration() {
       setHighestLevel(newHighest);
       const nextIdx = levelIdx + 1;
       if (nextIdx >= LEVELS.length) {
-        setMessage('🏆 Alle levels voltooid!');
+        setMessage('Alle levels voltooid');
         setDone(true);
         save(newHighest, { attempts });
       } else {
-        setMessage(`🎯 Level ${currentLevel.level} gehaald! Door naar level ${nextIdx + 1}`);
+        setMessage(`Level ${currentLevel.level} gehaald, door naar level ${nextIdx + 1}`);
         setLevelIdx(nextIdx);
         setStage('scoring');
       }
@@ -95,7 +95,7 @@ export function Frustration() {
           <div className="space-y-4">
             <div className="bg-surface rounded-2xl p-6 text-center">
               <p className="text-text-secondary text-sm mb-1">Hoogste level</p>
-              <p className="text-6xl font-black text-accent">{highestLevel}</p>
+              <p className="text-6xl font-semibold text-accent">{highestLevel}</p>
               <p className="text-text-secondary text-sm mt-1">van 8 · {attempts} pogingen</p>
             </div>
             <Button variant="primary" size="lg" fullWidth onPointerDown={restart}>Opnieuw</Button>
@@ -107,11 +107,11 @@ export function Frustration() {
               <div className="flex justify-between mb-2">
                 <div>
                   <p className="text-text-secondary text-xs">Level</p>
-                  <p className="text-4xl font-black text-accent">{currentLevel.level}/8</p>
+                  <p className="text-4xl font-semibold text-accent">{currentLevel.level}/8</p>
                 </div>
                 <div className="text-right">
                   <p className="text-text-secondary text-xs">Fase</p>
-                  <p className="text-2xl font-black text-text-primary">{stage === 'scoring' ? '🎯 Score' : '🎯 Dubbel'}</p>
+                  <p className="text-2xl font-semibold text-text-primary">{stage === 'scoring' ? 'Score' : 'Dubbel'}</p>
                 </div>
               </div>
               {message && <p className="text-sm mt-1 text-text-secondary">{message}</p>}
@@ -120,7 +120,7 @@ export function Frustration() {
             <div className="bg-surface rounded-2xl p-3">
               <div className="flex gap-2 flex-wrap">
                 {LEVELS.map((l, i) => (
-                  <div key={l.level} className={`px-2 py-1 rounded-lg text-xs font-bold ${i === levelIdx ? 'bg-accent text-black' : i < levelIdx ? 'bg-accent/20 text-accent' : 'bg-surface2 text-text-secondary'}`}>
+                  <div key={l.level} className={`px-2 py-1 rounded-lg text-xs font-semibold ${i === levelIdx ? 'bg-accent text-black' : i < levelIdx ? 'bg-accent/20 text-accent' : 'bg-surface2 text-text-secondary'}`}>
                     L{l.level}
                   </div>
                 ))}
@@ -130,25 +130,25 @@ export function Frustration() {
             {stage === 'scoring' ? (
               <>
                 <div className="bg-surface rounded-2xl p-4">
-                  <p className="text-text-secondary text-sm">Gooi <span className="text-accent font-bold">{currentLevel.minScore}+</span> met 2 pijlen</p>
+                  <p className="text-text-secondary text-sm">Gooi <span className="text-accent font-semibold">{currentLevel.minScore}+</span> met 2 pijlen</p>
                   <p className="text-text-secondary text-xs mt-0.5">Dan mag je op {currentLevel.label} gooien</p>
                 </div>
 
                 <div className="bg-surface rounded-2xl p-4 text-center">
                   <p className="text-text-secondary text-xs">Score met 2 pijlen</p>
-                  <p className="text-5xl font-black text-text-primary tabular min-h-[60px]">{scoringInput || '—'}</p>
+                  <p className="text-5xl font-semibold text-text-primary tabular min-h-[60px]">{scoringInput || '—'}</p>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
                   {['1','2','3','4','5','6','7','8','9'].map(d => (
                     <button key={d} onPointerDown={() => handleDigit(d)}
-                      className="h-14 bg-surface rounded-xl text-xl font-bold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">{d}</button>
+                      className="h-14 bg-surface rounded-xl text-xl font-semibold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">{d}</button>
                   ))}
                   <div />
                   <button onPointerDown={() => handleDigit('0')}
-                    className="h-14 bg-surface rounded-xl text-xl font-bold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">0</button>
+                    className="h-14 bg-surface rounded-xl text-xl font-semibold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">0</button>
                   <button onPointerDown={handleDelete}
-                    className="h-14 bg-surface rounded-xl text-xl font-bold text-text-secondary active:bg-surface2 transition-colors touch-manipulation">⌫</button>
+                    className="h-14 bg-surface rounded-xl text-xl font-semibold text-text-secondary active:bg-surface2 transition-colors touch-manipulation">⌫</button>
                 </div>
                 <Button variant="primary" size="lg" fullWidth onPointerDown={submitScoringDarts} disabled={!scoringInput}>Bevestig</Button>
               </>
@@ -156,21 +156,21 @@ export function Frustration() {
               <>
                 <div className="bg-surface rounded-2xl p-4 text-center">
                   <p className="text-text-secondary text-sm">Gooi nu op</p>
-                  <p className="text-5xl font-black text-accent">{currentLevel.label}</p>
+                  <p className="text-5xl font-semibold text-accent">{currentLevel.label}</p>
                   <p className="text-text-secondary text-xs mt-1">1 pijl — raak = level up, mis = opnieuw</p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onPointerDown={() => registerDouble(true)}
-                    className="h-24 bg-accent rounded-2xl text-black font-black text-2xl active:scale-95 transition-transform touch-manipulation"
+                    className="h-24 bg-accent rounded-2xl text-black font-semibold text-2xl transition-transform touch-manipulation"
                   >
-                    ✓ Dubbel!
+                    Dubbel
                   </button>
                   <button
                     onPointerDown={() => registerDouble(false)}
-                    className="h-24 bg-surface2 rounded-2xl text-text-primary font-black text-2xl active:scale-95 transition-transform touch-manipulation"
+                    className="h-24 bg-surface2 rounded-2xl text-text-primary font-semibold text-2xl transition-transform touch-manipulation"
                   >
-                    ✗ Mis
+                    Mis
                   </button>
                 </div>
               </>

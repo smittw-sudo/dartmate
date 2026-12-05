@@ -6,6 +6,27 @@ import { checkoutTable } from '../../../data/checkoutTable';
 
 const START = 201;
 
+function DartCountPicker({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  return (
+    <div className="bg-surface rounded-xl px-4 py-2.5 flex items-center justify-between">
+      <span className="text-text-secondary text-sm">Pijlen deze beurt</span>
+      <div className="flex gap-1.5">
+        {[1, 2, 3].map(n => (
+          <button
+            key={n}
+            onPointerDown={() => onChange(n)}
+            className={`w-10 h-8 rounded-lg text-sm font-semibold transition-colors touch-manipulation ${
+              value === n ? 'bg-accent text-black' : 'bg-surface2 text-text-secondary'
+            }`}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Game201() {
   const navigate = useNavigate();
   const save = useSaveResult('game_201');
@@ -13,6 +34,7 @@ export function Game201() {
   const [remaining, setRemaining] = useState(START);
   const [darts, setDarts] = useState(0);
   const [input, setInput] = useState('');
+  const [visitDarts, setVisitDarts] = useState(3);
   const [done, setDone] = useState(false);
   const [busted, setBusted] = useState(false);
 
@@ -31,7 +53,7 @@ export function Game201() {
     const val = parseInt(input, 10);
     if (isNaN(val) || val < 0) return;
     setInput('');
-    const newDarts = darts + 3;
+    const newDarts = darts + visitDarts;
     const newRemaining = remaining - val;
 
     if (newRemaining === 0) {
@@ -42,10 +64,12 @@ export function Game201() {
     } else if (newRemaining < 0 || newRemaining === 1) {
       setBusted(true);
       setDarts(newDarts);
+      setVisitDarts(3);
     } else {
       setRemaining(newRemaining);
       setDarts(newDarts);
       setBusted(false);
+      setVisitDarts(3); // reset voor volgende beurt
     }
   }
 
@@ -53,6 +77,7 @@ export function Game201() {
     setRemaining(START);
     setDarts(0);
     setInput('');
+    setVisitDarts(3);
     setDone(false);
     setBusted(false);
   }
@@ -63,8 +88,8 @@ export function Game201() {
         {done ? (
           <div className="space-y-4">
             <div className="bg-surface rounded-2xl p-6 text-center">
-              <p className="text-text-secondary text-sm mb-1">{darts <= 9 ? '🏆 Target gehaald!' : 'Voltooid'}</p>
-              <p className="text-6xl font-black text-accent tabular">{darts}</p>
+              <p className="text-text-secondary text-sm mb-1">{darts <= 9 ? 'Target gehaald' : 'Voltooid'}</p>
+              <p className="text-6xl font-semibold text-accent tabular">{darts}</p>
               <p className="text-text-secondary text-sm mt-1">pijlen gebruikt · target &lt;10</p>
             </div>
             <Button variant="primary" size="lg" fullWidth onPointerDown={restart}>Opnieuw</Button>
@@ -76,37 +101,39 @@ export function Game201() {
               <div className="flex justify-between">
                 <div>
                   <p className="text-text-secondary text-xs">Resterend</p>
-                  <p className={`text-5xl font-black tabular ${remaining <= 170 ? 'text-accent' : 'text-text-primary'}`}>{remaining}</p>
+                  <p className={`text-5xl font-semibold tabular ${remaining <= 170 ? 'text-accent' : 'text-text-primary'}`}>{remaining}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-text-secondary text-xs">Pijlen</p>
-                  <p className="text-5xl font-black text-text-primary tabular">{darts}</p>
+                  <p className="text-5xl font-semibold text-text-primary tabular">{darts}</p>
                 </div>
               </div>
-              {busted && <p className="text-red-400 text-sm font-semibold mt-1">💥 Bust — probeer opnieuw</p>}
+              {busted && <p className="text-red-400 text-sm font-semibold mt-1">Bust, probeer opnieuw</p>}
               {hint && remaining <= 170 && (
                 <div className="mt-2 bg-accent/10 rounded-xl px-3 py-2">
-                  <p className="text-accent text-xs font-bold">💡 Checkout: {hint[0].map(d => d.label).join(' → ')}</p>
+                  <p className="text-accent text-xs font-semibold">Checkout: {hint[0].map(d => d.label).join(' → ')}</p>
                 </div>
               )}
             </div>
 
             <div className="bg-surface rounded-2xl p-4 text-center">
-              <p className="text-text-secondary text-xs">Score deze beurt (3 pijlen)</p>
-              <p className="text-5xl font-black text-text-primary tabular min-h-[60px]">{input || '—'}</p>
+              <p className="text-text-secondary text-xs">Score deze beurt</p>
+              <p className="text-5xl font-semibold text-text-primary tabular min-h-[60px]">{input || '—'}</p>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
               {['1','2','3','4','5','6','7','8','9'].map(d => (
                 <button key={d} onPointerDown={() => handleDigit(d)}
-                  className="h-14 bg-surface rounded-xl text-xl font-bold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">{d}</button>
+                  className="h-14 bg-surface rounded-xl text-xl font-semibold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">{d}</button>
               ))}
               <div />
               <button onPointerDown={() => handleDigit('0')}
-                className="h-14 bg-surface rounded-xl text-xl font-bold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">0</button>
+                className="h-14 bg-surface rounded-xl text-xl font-semibold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">0</button>
               <button onPointerDown={handleDelete}
-                className="h-14 bg-surface rounded-xl text-xl font-bold text-text-secondary active:bg-surface2 transition-colors touch-manipulation">⌫</button>
+                className="h-14 bg-surface rounded-xl text-xl font-semibold text-text-secondary active:bg-surface2 transition-colors touch-manipulation">⌫</button>
             </div>
+
+            <DartCountPicker value={visitDarts} onChange={setVisitDarts} />
 
             <Button variant="primary" size="lg" fullWidth onPointerDown={submit} disabled={!input}>Bevestig beurt</Button>
           </>

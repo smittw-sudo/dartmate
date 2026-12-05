@@ -13,7 +13,7 @@ function CheckoutHint({ score }: { score: number }) {
   if (!routes || routes.length === 0) return null;
   return (
     <div className="bg-accent/10 border border-accent/30 rounded-xl p-3">
-      <p className="text-accent text-xs font-bold mb-1">💡 Checkout tip</p>
+      <p className="text-accent text-xs font-semibold mb-1">Checkout-tip</p>
       <p className="text-text-primary text-sm font-semibold">
         {routes[0].map(d => d.label).join(' → ')}
       </p>
@@ -26,15 +26,37 @@ function CheckoutHint({ score }: { score: number }) {
   );
 }
 
+function DartCountPicker({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  return (
+    <div className="bg-surface rounded-xl px-4 py-2.5 flex items-center justify-between">
+      <span className="text-text-secondary text-sm">Pijlen deze beurt</span>
+      <div className="flex gap-1.5">
+        {[1, 2, 3].map(n => (
+          <button
+            key={n}
+            onPointerDown={() => onChange(n)}
+            className={`w-10 h-8 rounded-lg text-sm font-semibold transition-colors touch-manipulation ${
+              value === n ? 'bg-accent text-black' : 'bg-surface2 text-text-secondary'
+            }`}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Checkout121() {
   const navigate = useNavigate();
   const save = useSaveResult('checkout_121');
 
   const [attempt, setAttempt] = useState(1);
-  const [score, setScore] = useState(0); // net score (hits - misses)
+  const [score, setScore] = useState(0);
   const [remaining, setRemaining] = useState(START);
   const [dartsLeft, setDartsLeft] = useState(DARTS_TO_FINISH);
   const [input, setInput] = useState('');
+  const [visitDarts, setVisitDarts] = useState(3);
   const [done, setDone] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [log, setLog] = useState<{ attempt: number; success: boolean }[]>([]);
@@ -54,8 +76,6 @@ export function Checkout121() {
     if (isNaN(val) || val < 0) return;
     setInput('');
     const newRemaining = remaining - val;
-    const usedDarts = DARTS_TO_FINISH - dartsLeft + 1;
-    const dartsInVisit = usedDarts % 3 === 0 ? 3 : usedDarts % 3;
 
     if (newRemaining === 0) {
       // Checkout!
@@ -64,7 +84,8 @@ export function Checkout121() {
       // Bust or impossible
       endAttempt(false);
     } else {
-      const newDartsLeft = dartsLeft - 1;
+      const newDartsLeft = dartsLeft - visitDarts;
+      setVisitDarts(3); // reset voor volgende beurt
       if (newDartsLeft <= 0) {
         endAttempt(false);
       } else {
@@ -72,6 +93,11 @@ export function Checkout121() {
         setDartsLeft(newDartsLeft);
       }
     }
+  }
+
+  function handleBust() {
+    setVisitDarts(3);
+    endAttempt(false);
   }
 
   function endAttempt(success: boolean) {
@@ -89,6 +115,7 @@ export function Checkout121() {
       setRemaining(START);
       setDartsLeft(DARTS_TO_FINISH);
       setInput('');
+      setVisitDarts(3);
       setShowHint(false);
     }
   }
@@ -99,6 +126,7 @@ export function Checkout121() {
     setRemaining(START);
     setDartsLeft(DARTS_TO_FINISH);
     setInput('');
+    setVisitDarts(3);
     setDone(false);
     setShowHint(false);
     setLog([]);
@@ -111,12 +139,12 @@ export function Checkout121() {
           <div className="space-y-4">
             <div className="bg-surface rounded-2xl p-6 text-center">
               <p className="text-text-secondary text-sm mb-1">Eindscore</p>
-              <p className="text-6xl font-black text-accent">{score > 0 ? `+${score}` : score}</p>
+              <p className="text-6xl font-semibold text-accent">{score > 0 ? `+${score}` : score}</p>
               <p className="text-text-secondary text-sm mt-1">{log.filter(l => l.success).length}/{ATTEMPTS} checkouts</p>
             </div>
             <div className="flex gap-2 flex-wrap">
               {log.map((l, i) => (
-                <div key={i} className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${l.success ? 'bg-accent text-black' : 'bg-surface2 text-text-secondary'}`}>
+                <div key={i} className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${l.success ? 'bg-accent text-black' : 'bg-surface2 text-text-secondary'}`}>
                   {l.success ? '✓' : '✗'}
                 </div>
               ))}
@@ -130,15 +158,15 @@ export function Checkout121() {
               <div className="flex justify-between">
                 <div>
                   <p className="text-text-secondary text-xs">Resterend</p>
-                  <p className="text-5xl font-black text-accent tabular">{remaining}</p>
+                  <p className="text-5xl font-semibold text-accent tabular">{remaining}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-text-secondary text-xs">Score</p>
-                  <p className={`text-3xl font-black tabular ${score >= 0 ? 'text-text-primary' : 'text-red-400'}`}>{score > 0 ? `+${score}` : score}</p>
+                  <p className={`text-3xl font-semibold tabular ${score >= 0 ? 'text-text-primary' : 'text-red-400'}`}>{score > 0 ? `+${score}` : score}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-text-secondary text-xs">Poging</p>
-                  <p className="text-3xl font-black text-text-primary">{attempt}/{ATTEMPTS}</p>
+                  <p className="text-3xl font-semibold text-text-primary">{attempt}/{ATTEMPTS}</p>
                 </div>
               </div>
               <div className="flex gap-1 mt-2">
@@ -153,24 +181,26 @@ export function Checkout121() {
 
             <div className="bg-surface rounded-2xl p-4 text-center">
               <p className="text-text-secondary text-xs">Score deze beurt</p>
-              <p className="text-5xl font-black text-text-primary tabular min-h-[60px]">{input || '—'}</p>
+              <p className="text-5xl font-semibold text-text-primary tabular min-h-[60px]">{input || '—'}</p>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
               {['1','2','3','4','5','6','7','8','9'].map(d => (
                 <button key={d} onPointerDown={() => handleDigit(d)}
-                  className="h-14 bg-surface rounded-xl text-xl font-bold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">{d}</button>
+                  className="h-14 bg-surface rounded-xl text-xl font-semibold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">{d}</button>
               ))}
               <div />
               <button onPointerDown={() => handleDigit('0')}
-                className="h-14 bg-surface rounded-xl text-xl font-bold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">0</button>
+                className="h-14 bg-surface rounded-xl text-xl font-semibold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">0</button>
               <button onPointerDown={handleDelete}
-                className="h-14 bg-surface rounded-xl text-xl font-bold text-text-secondary active:bg-surface2 transition-colors touch-manipulation">⌫</button>
+                className="h-14 bg-surface rounded-xl text-xl font-semibold text-text-secondary active:bg-surface2 transition-colors touch-manipulation">⌫</button>
             </div>
+
+            <DartCountPicker value={visitDarts} onChange={setVisitDarts} />
 
             <div className="grid grid-cols-2 gap-2">
               <Button variant="primary" fullWidth onPointerDown={registerThrow} disabled={!input}>Bevestig</Button>
-              <Button variant="secondary" fullWidth onPointerDown={() => endAttempt(false)}>Bust / Mis</Button>
+              <Button variant="secondary" fullWidth onPointerDown={handleBust}>Bust / Mis</Button>
             </div>
           </>
         )}

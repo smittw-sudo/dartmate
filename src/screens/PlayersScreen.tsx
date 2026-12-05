@@ -5,7 +5,7 @@ import { useAppStore } from '../store/appStore';
 import { PlayerAvatar } from '../components/ui/PlayerAvatar';
 import { Button } from '../components/ui/Button';
 import { ArrowLeft, Plus, X, ChevronRight } from 'lucide-react';
-import { getWinPercentage, getAverageFromStats } from '../engine/statsEngine';
+import { getWinPercentage, getRecentAverageFromStats } from '../engine/statsEngine';
 
 export function PlayersScreen() {
   const navigate = useNavigate();
@@ -21,13 +21,13 @@ export function PlayersScreen() {
   };
 
   return (
-    <div className="h-screen bg-background flex flex-col">
+    <div className="h-screen bg-background flex flex-col pt-safe-top pb-safe-bottom">
       {/* Header */}
-      <div className="flex items-center gap-3 px-6 pt-8 pb-4">
+      <div className="flex items-center gap-3 px-6 pb-4 shrink-0" style={{ paddingTop: 'max(env(safe-area-inset-top), 2rem)' }}>
         <button onPointerDown={() => navigate('/')} className="p-2 touch-manipulation">
           <ArrowLeft size={24} className="text-text-primary" />
         </button>
-        <h1 className="text-2xl font-bold text-text-primary flex-1">Spelers</h1>
+        <h1 className="text-2xl font-semibold text-text-primary flex-1">Spelers</h1>
         <button
           onPointerDown={() => setShowAdd(true)}
           className="p-2 bg-accent rounded-xl touch-manipulation"
@@ -54,7 +54,7 @@ export function PlayersScreen() {
               transition={{ type: 'spring', damping: 25 }}
             >
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold">Nieuw profiel</h2>
+                <h2 className="text-xl font-semibold">Nieuw profiel</h2>
                 <button onPointerDown={() => setShowAdd(false)}>
                   <X size={24} className="text-text-secondary" />
                 </button>
@@ -87,9 +87,9 @@ export function PlayersScreen() {
         {players.map((p, i) => (
           <motion.button
             key={p.id}
-            initial={{ opacity: 0, x: -20 }}
+            initial={{ opacity: 0, x: 8 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: i * 0.05 }}
+            transition={{ delay: i * 0.03, duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
             onPointerDown={() => navigate(`/speler/${p.id}`)}
             className="w-full bg-surface rounded-2xl p-4 flex items-center gap-4 active:bg-surface2 touch-manipulation"
           >
@@ -102,7 +102,7 @@ export function PlayersScreen() {
                 )}
               </div>
               <div className="text-text-secondary text-sm">
-                {p.stats.gamesPlayed} potjes · {getWinPercentage(p.stats)}% gewonnen · avg {getAverageFromStats(p.stats).toFixed(1)}
+                {p.stats.gamesPlayed} potjes · {getWinPercentage(p.stats)}% gewonnen · avg {getRecentAverageFromStats(p.stats).toFixed(1)}
               </div>
             </div>
             <ChevronRight size={20} className="text-text-secondary" />

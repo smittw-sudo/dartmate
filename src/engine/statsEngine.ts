@@ -44,7 +44,8 @@ export function updateStatsAfterGame(
 
   const isCricket = game.gameType === 'cricket';
   const isWinner = game.winnerId === player.id;
-  const stats = { ...player.stats };
+  // Merge met defaultStats zodat ontbrekende velden (undefined) niet NaN worden
+  const stats = { ...defaultStats(), ...player.stats };
 
   stats.gamesPlayed += 1;
 
@@ -130,9 +131,14 @@ export function updateStatsAfterGame(
     if (stats.worstGameAverage === 0 || gameAvg < stats.worstGameAverage) {
       stats.worstGameAverage = gameAvg;
     }
-    // Rolling window: sla de laatste 20 potje-gemiddelden op
+    // Rolling window: sla de laatste 20 potjes op (gewogen data + legacy gemiddelden)
     const recent = [gameAvg, ...(stats.recentGameAverages ?? [])].slice(0, 20);
     stats.recentGameAverages = recent;
+    const recentData = [
+      { scored: scoredThisGame, darts: dartsThisGame },
+      ...(stats.recentGameData ?? []),
+    ].slice(0, 20);
+    stats.recentGameData = recentData;
   }
 
   // Broken check: was this player firstPlayerThisGame but lost?
@@ -160,13 +166,23 @@ export function getAverageFromStats(stats: PlayerStats): number {
   return calculateAverage(stats.totalScored, stats.totalDartsThrown);
 }
 
-/** Gemiddelde gebaseerd op de laatste ≤20 potjes — geeft reële huidige vorm weer.
- *  Valt terug op carrière-gemiddelde als er nog geen recente data is. */
+/** Gewogen gemiddelde gebaseerd op de laatste ≤20 potjes — geeft reële huidige vorm.
+ *  Gebruikt recentGameData (gewogen) als beschikbaar, anders legacy ongewogen lijst,
+ *  anders carrière-gemiddelde. */
 export function getRecentAverageFromStats(stats: PlayerStats): number {
+  const recentData = stats.recentGameData;
+  if (recentData && recentData.length > 0) {
+    const totalScored = recentData.reduce((s, g) => s + g.scored, 0);
+    const totalDarts = recentData.reduce((s, g) => s + g.darts, 0);
+    return calculateAverage(totalScored, totalDarts);
+  }
+  // Fallback: legacy ongewogen array
   const recent = stats.recentGameAverages;
-  if (!recent || recent.length === 0) return getAverageFromStats(stats);
-  const sum = recent.reduce((a, b) => a + b, 0);
-  return Math.round((sum / recent.length) * 10) / 10;
+  if (recent && recent.length > 0) {
+    const sum = recent.reduce((a, b) => a + b, 0);
+    return Math.round((sum / recent.length) * 10) / 10;
+  }
+  return getAverageFromStats(stats);
 }
 
 export function getTopDoubles(

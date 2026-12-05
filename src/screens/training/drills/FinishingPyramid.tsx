@@ -66,7 +66,7 @@ export function FinishingPyramid() {
           <div className="space-y-4">
             <div className="bg-surface rounded-2xl p-6 text-center">
               <p className="text-text-secondary text-sm mb-1">Totaalscore</p>
-              <p className="text-6xl font-black text-accent">{score}</p>
+              <p className="text-6xl font-semibold text-accent">{score}</p>
               <p className="text-text-secondary text-sm mt-1">Bereikt tot {target}</p>
             </div>
             <Button variant="primary" size="lg" fullWidth onPointerDown={restart}>Opnieuw</Button>
@@ -78,16 +78,16 @@ export function FinishingPyramid() {
               <div className="flex justify-between">
                 <div>
                   <p className="text-text-secondary text-xs">Checkout-doel</p>
-                  <p className="text-5xl font-black text-accent tabular">{target}</p>
+                  <p className="text-5xl font-semibold text-accent tabular">{target}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-text-secondary text-xs">Score</p>
-                  <p className={`text-5xl font-black tabular ${score >= 0 ? 'text-text-primary' : 'text-red-400'}`}>{score}</p>
+                  <p className={`text-5xl font-semibold tabular ${score >= 0 ? 'text-text-primary' : 'text-red-400'}`}>{score}</p>
                 </div>
               </div>
               {routes && (
                 <div className="mt-2 bg-accent/10 rounded-xl px-3 py-2">
-                  <p className="text-accent text-xs font-bold">💡 Route: {routes[0].map(d => d.label).join(' → ')}</p>
+                  <p className="text-accent text-xs font-semibold">Route: {routes[0].map(d => d.label).join(' → ')}</p>
                 </div>
               )}
             </div>
@@ -108,15 +108,15 @@ export function FinishingPyramid() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 onPointerDown={registerHit}
-                className="h-24 bg-accent rounded-2xl text-black font-black text-xl active:scale-95 transition-transform touch-manipulation"
+                className="h-24 bg-accent rounded-2xl text-black font-semibold text-xl transition-transform touch-manipulation"
               >
-                ✓ Uitgegoooid!<br /><span className="text-sm font-normal">+1 → volgende</span>
+                Uitgegoooid<br /><span className="text-sm font-normal">+1 → volgende</span>
               </button>
               <button
                 onPointerDown={registerMiss}
-                className="h-24 bg-surface2 rounded-2xl text-text-primary font-black text-xl active:scale-95 transition-transform touch-manipulation"
+                className="h-24 bg-surface2 rounded-2xl text-text-primary font-semibold text-xl transition-transform touch-manipulation"
               >
-                ✗ Mis<br /><span className="text-sm font-normal text-text-secondary">−1</span>
+                Mis<br /><span className="text-sm font-normal text-text-secondary">−1</span>
               </button>
             </div>
             <Button variant="secondary" size="sm" fullWidth onPointerDown={finish}>Stop & opslaan</Button>

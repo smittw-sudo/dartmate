@@ -46,7 +46,7 @@ export function RoundClockDoubles() {
           <div className="space-y-4">
             <div className="bg-surface rounded-2xl p-6 text-center">
               <p className="text-text-secondary text-sm mb-1">Pijlen gebruikt</p>
-              <p className="text-6xl font-black text-accent">{darts}</p>
+              <p className="text-6xl font-semibold text-accent">{darts}</p>
               <p className="text-text-secondary text-sm mt-1">voor alle {DOUBLES.length} dubbels</p>
             </div>
             <Button variant="primary" size="lg" fullWidth onPointerDown={restart}>Opnieuw</Button>
@@ -58,11 +58,11 @@ export function RoundClockDoubles() {
               <div className="flex justify-between mb-2">
                 <div>
                   <p className="text-text-secondary text-xs">Huidige dubbel</p>
-                  <p className="text-5xl font-black text-accent">{LABEL(DOUBLES[idx])}</p>
+                  <p className="text-5xl font-semibold text-accent">{LABEL(DOUBLES[idx])}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-text-secondary text-xs">Pijlen</p>
-                  <p className="text-5xl font-black text-text-primary tabular">{darts}</p>
+                  <p className="text-5xl font-semibold text-text-primary tabular">{darts}</p>
                 </div>
               </div>
               <div className="w-full bg-surface2 rounded-full h-2">
@@ -74,15 +74,15 @@ export function RoundClockDoubles() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 onPointerDown={registerHit}
-                className="h-28 bg-accent rounded-2xl text-black font-black text-2xl active:scale-95 transition-transform touch-manipulation"
+                className="h-28 bg-accent rounded-2xl text-black font-semibold text-2xl transition-transform touch-manipulation"
               >
-                ✓ Dubbel!
+                Dubbel
               </button>
               <button
                 onPointerDown={registerMiss}
-                className="h-28 bg-surface2 rounded-2xl text-text-primary font-black text-2xl active:scale-95 transition-transform touch-manipulation"
+                className="h-28 bg-surface2 rounded-2xl text-text-primary font-semibold text-2xl transition-transform touch-manipulation"
               >
-                ✗ Mis
+                Mis
               </button>
             </div>
 
@@ -90,7 +90,7 @@ export function RoundClockDoubles() {
               <p className="text-text-secondary text-xs mb-2">Nog te gooien</p>
               <div className="flex flex-wrap gap-1.5">
                 {DOUBLES.slice(idx).map(d => (
-                  <span key={d} className={`text-xs px-2 py-0.5 rounded-full ${d === DOUBLES[idx] ? 'bg-accent text-black font-bold' : 'bg-surface2 text-text-secondary'}`}>
+                  <span key={d} className={`text-xs px-2 py-0.5 rounded-full ${d === DOUBLES[idx] ? 'bg-accent text-black font-semibold' : 'bg-surface2 text-text-secondary'}`}>
                     {LABEL(d)}
                   </span>
                 ))}

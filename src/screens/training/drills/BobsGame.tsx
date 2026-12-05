@@ -86,8 +86,8 @@ export function BobsGame() {
         {phase === 'done' ? (
           <div className="space-y-4">
             <div className="bg-surface rounded-2xl p-6 text-center">
-              <p className="text-text-secondary text-sm mb-1">{finalScore <= 0 ? '💀 Game over!' : '🎯 Voltooid!'}</p>
-              <p className="text-5xl font-black text-accent tabular">{finalScore}</p>
+              <p className="text-text-secondary text-sm mb-1">{finalScore <= 0 ? 'Game over' : 'Voltooid'}</p>
+              <p className="text-5xl font-semibold text-accent tabular">{finalScore}</p>
               <p className="text-text-secondary text-sm mt-1">punten</p>
             </div>
             <Button variant="primary" size="lg" fullWidth onPointerDown={restart}>Opnieuw</Button>
@@ -99,11 +99,11 @@ export function BobsGame() {
             <div className="bg-surface rounded-2xl p-4 flex justify-between items-center">
               <div>
                 <p className="text-text-secondary text-xs">Score</p>
-                <p className="text-4xl font-black text-text-primary tabular">{score}</p>
+                <p className="text-4xl font-semibold text-text-primary tabular">{score}</p>
               </div>
               <div className="text-right">
                 <p className="text-text-secondary text-xs">Dubbel</p>
-                <p className="text-3xl font-black text-accent">{DOUBLE_LABEL(currentDouble)}</p>
+                <p className="text-3xl font-semibold text-accent">{DOUBLE_LABEL(currentDouble)}</p>
               </div>
               <div className="text-right">
                 <p className="text-text-secondary text-xs">Pijlen</p>
@@ -119,15 +119,15 @@ export function BobsGame() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 onPointerDown={registerHit}
-                className="h-24 bg-accent rounded-2xl text-black font-black text-2xl active:scale-95 transition-transform touch-manipulation"
+                className="h-24 bg-accent rounded-2xl text-black font-semibold text-2xl transition-transform touch-manipulation"
               >
-                ✓ Raak
+                Raak
               </button>
               <button
                 onPointerDown={registerMiss}
-                className="h-24 bg-surface2 rounded-2xl text-text-primary font-black text-2xl active:scale-95 transition-transform touch-manipulation"
+                className="h-24 bg-surface2 rounded-2xl text-text-primary font-semibold text-2xl transition-transform touch-manipulation"
               >
-                ✗ Mis
+                Mis
               </button>
             </div>
 
@@ -135,7 +135,7 @@ export function BobsGame() {
             <div className="bg-surface rounded-2xl p-3">
               <p className="text-text-secondary text-xs mb-2">{doubleIdx + 1} / {DOUBLES.length} dubbels</p>
               <div className="w-full bg-surface2 rounded-full h-2 mb-3">
-                <div className="bg-accent h-2 rounded-full transition-all" style={{ width: `${((doubleIdx) / DOUBLES.length) * 100}%` }} />
+                <div className="bg-accent h-2 rounded-full transition-[width] duration-300" style={{ width: `${((doubleIdx) / DOUBLES.length) * 100}%` }} />
               </div>
               <div className="space-y-1 max-h-32 overflow-y-auto">
                 {log.map((entry, i) => (

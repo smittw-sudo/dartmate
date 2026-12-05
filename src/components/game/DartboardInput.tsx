@@ -68,14 +68,14 @@ export function DartboardInput() {
       {/* Score display */}
       <div className="flex items-center gap-4 w-full justify-center">
         <div className="text-text-secondary text-sm">Beurt:</div>
-        <div className="text-3xl font-bold tabular text-text-primary">{total}</div>
+        <div className="text-3xl font-semibold tabular text-text-primary">{total}</div>
         <div className="text-text-secondary text-sm">Resterend: {remainingNow > 0 ? remainingNow : '—'}</div>
       </div>
 
       {/* Dart indicators */}
       <div className="flex gap-3">
         {darts.map((d, i) => (
-          <div key={i} className="bg-surface2 px-3 py-1 rounded-lg text-sm text-accent font-bold">
+          <div key={i} className="bg-surface2 px-3 py-1 rounded-lg text-sm text-accent font-semibold">
             {d.multiplier === 3 ? 'T' : d.multiplier === 2 ? 'D' : 'S'}{d.segment === 50 ? 'Bull' : d.segment === 25 ? 'OBull' : d.segment}
           </div>
         ))}
@@ -109,7 +109,7 @@ export function DartboardInput() {
           onPointerDown={handleBust}
           className="flex-1"
         >
-          BUST
+          Bust
         </Button>
         <Button
           variant="primary"

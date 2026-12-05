@@ -53,7 +53,7 @@ function GameCard({
         >
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <span className="text-text-primary font-bold">{gameLabel}</span>
+              <span className="text-text-primary font-semibold">{gameLabel}</span>
               <span className="text-text-secondary text-xs">
                 {new Date(game.date).toLocaleDateString('nl-NL')}
               </span>
@@ -95,7 +95,7 @@ function GameCard({
           }`}
         >
           {confirmDelete ? (
-            <span className="text-xs font-bold">Zeker?</span>
+            <span className="text-xs font-semibold">Zeker?</span>
           ) : (
             <Trash2 size={18} />
           )}
@@ -121,7 +121,7 @@ function GameCard({
                     <div key={j} className="flex justify-between text-sm">
                       <span className="text-text-secondary">{p?.name}</span>
                       <span className={v.isBust ? 'text-danger' : 'text-text-primary'}>
-                        {v.isBust ? `BUST (${v.totalScore})` : v.totalScore}
+                        {v.isBust ? `Bust (${v.totalScore})` : v.totalScore}
                       </span>
                     </div>
                   );
@@ -181,14 +181,14 @@ export function HistoryScreen() {
   };
 
   return (
-    <div className="h-screen bg-background flex flex-col">
+    <div className="h-screen bg-background flex flex-col pt-safe-top pb-safe-bottom">
       <div className="flex items-center gap-3 px-6 pt-8 pb-4 shrink-0">
         <button onPointerDown={() => navigate('/')} className="p-2 touch-manipulation">
           <ArrowLeft size={24} className="text-text-primary" />
         </button>
-        <h1 className="text-2xl font-bold text-text-primary flex-1">Geschiedenis</h1>
+        <h1 className="text-2xl font-semibold text-text-primary flex-1">Geschiedenis</h1>
         {deleting && (
-          <span className="text-text-secondary text-sm animate-pulse">Verwijderen...</span>
+          <span className="text-text-secondary text-sm">Verwijderen…</span>
         )}
         {deleteError && (
           <span className="text-danger text-xs flex items-center gap-1">

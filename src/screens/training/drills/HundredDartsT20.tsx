@@ -51,7 +51,7 @@ export function HundredDartsT20() {
           <div className="space-y-4">
             <div className="bg-surface rounded-2xl p-6 text-center">
               <p className="text-text-secondary text-sm mb-1">Resultaat</p>
-              <p className="text-6xl font-black text-accent">{pct}%</p>
+              <p className="text-6xl font-semibold text-accent">{pct}%</p>
               <p className="text-text-secondary text-sm mt-1">{hits} van {TOTAL} trebles geraakt</p>
             </div>
             <Button variant="primary" size="lg" fullWidth onPointerDown={restart}>Opnieuw</Button>
@@ -63,48 +63,48 @@ export function HundredDartsT20() {
               <div className="flex justify-between mb-3">
                 <div>
                   <p className="text-text-secondary text-xs">Raakpercentage</p>
-                  <p className="text-5xl font-black text-accent tabular">{pct}%</p>
+                  <p className="text-5xl font-semibold text-accent tabular">{pct}%</p>
                 </div>
                 <div className="text-right">
                   <p className="text-text-secondary text-xs">Nog te gooien</p>
-                  <p className="text-5xl font-black text-text-primary tabular">{remaining}</p>
+                  <p className="text-5xl font-semibold text-text-primary tabular">{remaining}</p>
                 </div>
               </div>
               <div className="w-full bg-surface2 rounded-full h-3">
-                <div className="bg-accent h-3 rounded-full transition-all" style={{ width: `${(thrown / TOTAL) * 100}%` }} />
+                <div className="bg-accent h-3 rounded-full transition-[width] duration-300" style={{ width: `${(thrown / TOTAL) * 100}%` }} />
               </div>
               <p className="text-text-secondary text-xs mt-1">{thrown} / {TOTAL} pijlen</p>
             </div>
 
-            <p className="text-center text-text-primary text-xl font-black">Treble 20</p>
+            <p className="text-center text-text-primary text-xl font-semibold">Treble 20</p>
 
             <div className="grid grid-cols-2 gap-3">
               <button
                 onPointerDown={registerHit}
-                className="h-28 bg-accent rounded-2xl text-black font-black text-2xl active:scale-95 transition-transform touch-manipulation"
+                className="h-28 bg-accent rounded-2xl text-black font-semibold text-2xl transition-transform touch-manipulation"
               >
-                ✓ Treble Raak
+                Treble raak
               </button>
               <button
                 onPointerDown={registerMiss}
-                className="h-28 bg-surface2 rounded-2xl text-text-primary font-black text-2xl active:scale-95 transition-transform touch-manipulation"
+                className="h-28 bg-surface2 rounded-2xl text-text-primary font-semibold text-2xl transition-transform touch-manipulation"
               >
-                ✗ Mis
+                Mis
               </button>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
               <div className="bg-surface rounded-xl p-3 text-center">
                 <p className="text-text-secondary text-xs">Raak</p>
-                <p className="text-2xl font-black text-accent">{hits}</p>
+                <p className="text-2xl font-semibold text-accent">{hits}</p>
               </div>
               <div className="bg-surface rounded-xl p-3 text-center">
                 <p className="text-text-secondary text-xs">Mis</p>
-                <p className="text-2xl font-black text-text-primary">{thrown - hits}</p>
+                <p className="text-2xl font-semibold text-text-primary">{thrown - hits}</p>
               </div>
               <div className="bg-surface rounded-xl p-3 text-center">
                 <p className="text-text-secondary text-xs">Pijlen</p>
-                <p className="text-2xl font-black text-text-primary">{thrown}</p>
+                <p className="text-2xl font-semibold text-text-primary">{thrown}</p>
               </div>
             </div>
           </>

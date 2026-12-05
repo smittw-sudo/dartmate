@@ -97,7 +97,7 @@ export function DoublesGameScreen() {
         <motion.div
           className="h-full bg-accent rounded-full"
           animate={{ width: `${progress * 100}%` }}
-          transition={{ duration: 0.4, ease: 'easeOut' }}
+          transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
         />
       </div>
 
@@ -116,13 +116,13 @@ export function DoublesGameScreen() {
                     isCurrent ? 'bg-surface border-accent' : isDone ? 'bg-surface border-accent/30' : 'bg-surface border-transparent'
                   }`}
                 >
-                  <p className={`text-xs font-bold truncate mb-1 ${isCurrent ? 'text-accent' : isDone ? 'text-text-secondary' : 'text-text-secondary'}`}>
+                  <p className={`text-xs font-semibold truncate mb-1 ${isCurrent ? 'text-accent' : isDone ? 'text-text-secondary' : 'text-text-secondary'}`}>
                     {session.playerNames[pid]}
                   </p>
                   {isDone ? (
                     <Check size={16} className="text-accent mx-auto" />
                   ) : (
-                    <p className={`text-lg font-black tabular ${isCurrent ? 'text-text-primary' : 'text-text-secondary opacity-40'}`}>
+                    <p className={`text-lg font-semibold tabular ${isCurrent ? 'text-text-primary' : 'text-text-secondary opacity-40'}`}>
                       {att > 0 ? att : '—'}
                     </p>
                   )}
@@ -146,8 +146,8 @@ export function DoublesGameScreen() {
             exit={{ opacity: 0, scale: 0.8 }}
             className="flex justify-center mb-2 shrink-0"
           >
-            <span className="bg-accent/20 text-accent text-sm font-bold px-4 py-1.5 rounded-full">
-              {isMultiplayer ? `${currentPlayerName}: ` : ''}Streak: {streak} op rij!
+            <span className="bg-accent/20 text-accent text-sm font-semibold px-4 py-1.5 rounded-full">
+              {isMultiplayer ? `${currentPlayerName}: ` : ''}{streak} op rij raak
             </span>
           </motion.div>
         )}
@@ -162,13 +162,13 @@ export function DoublesGameScreen() {
           transition={{ type: 'spring', stiffness: 300, damping: 20 }}
           className="text-center"
         >
-          <span className="text-4xl font-bold text-text-secondary">D</span>
-          <span className="text-8xl font-black text-accent tabular">{currentDouble}</span>
+          <span className="text-4xl font-semibold text-text-secondary">D</span>
+          <span className="text-8xl font-semibold text-accent tabular">{currentDouble}</span>
         </motion.div>
 
         <div className="text-center space-y-1">
           {wasSkipped && (
-            <p className="text-warning text-xs font-semibold uppercase tracking-wide">Eerder overgeslagen</p>
+            <p className="text-warning text-xs font-semibold">Eerder overgeslagen</p>
           )}
           {!isMultiplayer && (
             <p className="text-text-secondary text-base font-semibold">
@@ -188,7 +188,7 @@ export function DoublesGameScreen() {
             Mis
           </Button>
           <Button variant="primary" size="xl" fullWidth onPointerDown={() => setShowHitModal(true)}>
-            Raak!
+            Raak
           </Button>
         </div>
         {canSkip && (
@@ -219,7 +219,7 @@ export function DoublesGameScreen() {
               className="bg-surface rounded-2xl p-6 w-full max-w-sm space-y-4"
               onPointerDown={e => e.stopPropagation()}
             >
-              <p className="text-text-primary font-bold text-center text-lg">
+              <p className="text-text-primary font-semibold text-center text-lg">
                 Met hoeveel pijlen?
               </p>
               <div className="grid grid-cols-3 gap-3">
@@ -227,7 +227,7 @@ export function DoublesGameScreen() {
                   <button
                     key={n}
                     onPointerDown={() => handleHit(n)}
-                    className="h-16 rounded-xl text-2xl font-black bg-surface2 text-text-primary active:bg-accent active:text-black touch-manipulation"
+                    className="h-16 rounded-xl text-2xl font-semibold bg-surface2 text-text-primary active:bg-accent active:text-black touch-manipulation"
                   >
                     {n}
                   </button>
@@ -242,15 +242,15 @@ export function DoublesGameScreen() {
       <AnimatePresence>
         {showCelebration && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.5 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.3 }}
+            exit={{ opacity: 0 }}
             className="absolute inset-0 flex items-center justify-center z-50 pointer-events-none"
           >
-            <div className="bg-accent rounded-3xl px-10 py-8 text-center shadow-2xl">
-              {isMultiplayer && <p className="text-black text-xl font-bold mb-1">{celebrationName}</p>}
-              <p className="text-black text-3xl font-black">Raak in</p>
-              <p className="text-black text-3xl font-black">1 poging!</p>
+            <div className="bg-accent rounded-3xl px-10 py-8 text-center">
+              {isMultiplayer && <p className="text-black text-xl font-semibold mb-1">{celebrationName}</p>}
+              <p className="text-black text-3xl font-semibold">Raak in</p>
+              <p className="text-black text-3xl font-semibold">één poging</p>
             </div>
           </motion.div>
         )}

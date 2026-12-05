@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Trophy, ChevronRight, Target, Crosshair, CheckCircle, Check } from 'lucide-react';
+import { ArrowLeft, Trophy, ChevronRight, Target, Crosshair, CheckCircle, Check, User } from 'lucide-react';
 import { DRILL_DEFINITIONS, DrillCategory, DrillDefinition, LEVEL_LABELS, detectLevel } from '../../data/trainingTypes';
 import { useTrainingStore } from '../../store/trainingStore';
 import { useAppStore } from '../../store/appStore';
@@ -10,9 +10,9 @@ import { PlayerAvatar } from '../../components/ui/PlayerAvatar';
 import { GUEST_PLAYER_ID } from '../../data/types';
 
 const CATEGORY_LABELS: Record<DrillCategory, string> = {
-  scoring: '🎯 Scoring',
-  doubles: '🎳 Dubbels',
-  checkouts: '✅ Checkouts',
+  scoring: 'Scoring',
+  doubles: 'Dubbels',
+  checkouts: 'Checkouts',
 };
 
 const CATEGORY_ORDER: DrillCategory[] = ['scoring', 'doubles', 'checkouts'];
@@ -40,7 +40,7 @@ function PlayerPicker({
           <ArrowLeft size={24} className="text-text-primary" />
         </button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-text-primary">Training</h1>
+          <h1 className="text-2xl font-semibold text-text-primary">Training</h1>
           <p className="text-text-secondary text-sm">Wie gaat er trainen?</p>
         </div>
       </div>
@@ -61,9 +61,9 @@ function PlayerPicker({
           return (
             <motion.button
               key={p.id}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.06 }}
+              transition={{ delay: i * 0.03, duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
               onPointerDown={() => setPicked(p.id)}
               className={`w-full rounded-2xl p-4 flex items-center gap-4 touch-manipulation transition-colors border-2 ${
                 isSelected
@@ -73,7 +73,7 @@ function PlayerPicker({
             >
               <PlayerAvatar name={p.name} avatarUrl={p.avatarUrl} size="lg" />
               <div className="flex-1 text-left">
-                <p className="text-text-primary font-bold text-lg">
+                <p className="text-text-primary font-semibold text-lg">
                   {p.nickname || p.name}
                 </p>
                 <p className="text-text-secondary text-xs">
@@ -101,9 +101,9 @@ function PlayerPicker({
 
         {/* Gast-optie */}
         <motion.button
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: players.length * 0.06 + 0.05 }}
+          transition={{ delay: players.length * 0.03 + 0.03, duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
           onPointerDown={() => setPicked(GUEST_PLAYER_ID)}
           className={`w-full rounded-2xl p-4 flex items-center gap-4 touch-manipulation border-2 transition-colors ${
             picked === GUEST_PLAYER_ID
@@ -111,11 +111,11 @@ function PlayerPicker({
               : 'bg-surface border-dashed border-surface2'
           }`}
         >
-          <div className="w-12 h-12 rounded-full bg-surface2 flex items-center justify-center text-2xl shrink-0">
-            👤
+          <div className="w-12 h-12 rounded-full bg-surface2 flex items-center justify-center shrink-0">
+            <User size={20} className="text-text-secondary" />
           </div>
           <div className="flex-1 text-left">
-            <p className={`font-bold text-lg ${picked === GUEST_PLAYER_ID ? 'text-accent' : 'text-text-primary'}`}>
+            <p className={`font-semibold text-lg ${picked === GUEST_PLAYER_ID ? 'text-accent' : 'text-text-primary'}`}>
               Gast
             </p>
             <p className="text-text-secondary text-xs">
@@ -134,12 +134,12 @@ function PlayerPicker({
       {picked && (
         <motion.div
           className="px-4 pb-8 shrink-0"
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
         >
           <button
             onPointerDown={handleConfirm}
-            className="w-full bg-accent rounded-2xl py-4 text-black font-black text-lg touch-manipulation active:scale-95 transition-transform"
+            className="w-full bg-accent rounded-2xl py-4 text-black font-semibold text-lg touch-manipulation transition-transform"
           >
             Start Training →
           </button>
@@ -175,7 +175,7 @@ function DrillCard({
         <div className="flex items-center gap-2">
           <p className="text-text-primary font-semibold">{def.title}</p>
           {history.length > 0 && (
-            <span className="text-[10px] bg-accent/20 text-accent px-1.5 py-0.5 rounded-full font-bold">
+            <span className="text-[10px] bg-accent/20 text-accent px-1.5 py-0.5 rounded-full font-semibold">
               {history.length}×
             </span>
           )}
@@ -191,7 +191,7 @@ function DrillCard({
         {pr !== undefined && (
           <div className="flex items-center gap-1">
             <Trophy size={11} className="text-accent" />
-            <span className="text-accent text-xs font-bold">{pr}</span>
+            <span className="text-accent text-xs font-semibold">{pr}</span>
           </div>
         )}
         <ChevronRight size={18} className="text-text-secondary" />
@@ -221,7 +221,7 @@ function PillarProgress({
       </div>
       <div className="h-1.5 bg-surface2 rounded-full overflow-hidden">
         <div
-          className="h-full bg-accent rounded-full transition-all"
+          className="h-full bg-accent rounded-full transition-[width] duration-300"
           style={{ width: `${(played / drills.length) * 100}%` }}
         />
       </div>
@@ -271,7 +271,7 @@ function TrainingContent({ playerId }: { playerId: string }) {
           <ArrowLeft size={24} className="text-text-primary" />
         </button>
         <div className="flex-1">
-          <h1 className="text-xl font-bold text-text-primary">
+          <h1 className="text-xl font-semibold text-text-primary">
             {isGuest ? 'Gast' : (player ? (player.nickname || player.name) : 'Training')}
           </h1>
           {isGuest ? (
@@ -284,7 +284,7 @@ function TrainingContent({ playerId }: { playerId: string }) {
         </div>
         <div className="bg-surface rounded-xl px-3 py-1.5 flex items-center gap-1.5">
           <Target size={14} className="text-accent" />
-          <span className="text-accent text-sm font-bold">Lvl {level} · {levelLabel}</span>
+          <span className="text-accent text-sm font-semibold">Lvl {level} · {levelLabel}</span>
         </div>
       </div>
 
@@ -301,17 +301,17 @@ function TrainingContent({ playerId }: { playerId: string }) {
       <div className="px-4 pb-3 shrink-0 grid grid-cols-2 gap-2">
         <button
           onPointerDown={() => navigate('/training/dagelijks')}
-          className="bg-accent rounded-2xl p-3 flex items-center gap-2 active:scale-95 transition-transform touch-manipulation"
+          className="bg-accent rounded-2xl p-3 flex items-center gap-2 transition-transform touch-manipulation"
         >
           <CheckCircle size={20} className="text-black" />
-          <span className="text-black font-bold text-sm">Dagelijkse Training</span>
+          <span className="text-black font-semibold text-sm">Dagelijkse training</span>
         </button>
         <button
           onPointerDown={() => navigate('/dubbels')}
-          className="bg-surface rounded-2xl p-3 flex items-center gap-2 active:scale-95 transition-transform touch-manipulation"
+          className="bg-surface rounded-2xl p-3 flex items-center gap-2 transition-transform touch-manipulation"
         >
           <Crosshair size={20} className="text-accent" />
-          <span className="text-text-primary font-bold text-sm">Dubbels Oefenen</span>
+          <span className="text-text-primary font-semibold text-sm">Dubbels oefenen</span>
         </button>
       </div>
 
@@ -337,7 +337,7 @@ function TrainingContent({ playerId }: { playerId: string }) {
           if (!drills || drills.length === 0) return null;
           return (
             <div key={cat} className="mb-5">
-              <h2 className="text-text-secondary text-xs font-bold uppercase tracking-wider mb-2">
+              <h2 className="text-text-secondary text-sm font-medium mb-2">
                 {CATEGORY_LABELS[cat]}
               </h2>
               <div className="space-y-2">
@@ -346,7 +346,7 @@ function TrainingContent({ playerId }: { playerId: string }) {
                     key={def.id}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.04 }}
+                    transition={{ delay: i * 0.03, duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
                   >
                     <DrillCard
                       def={def}

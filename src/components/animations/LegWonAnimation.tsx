@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2 } from 'lucide-react';
 
 interface LegWonAnimationProps {
   visible: boolean;
@@ -8,10 +7,12 @@ interface LegWonAnimationProps {
   onDone: () => void;
 }
 
+const EASE = [0.2, 0.8, 0.2, 1] as const;
+
 export function LegWonAnimation({ visible, playerName, onDone }: LegWonAnimationProps) {
   useEffect(() => {
     if (visible) {
-      const t = setTimeout(onDone, 1500);
+      const t = setTimeout(onDone, 2000);
       return () => clearTimeout(t);
     }
   }, [visible, onDone]);
@@ -20,27 +21,21 @@ export function LegWonAnimation({ visible, playerName, onDone }: LegWonAnimation
     <AnimatePresence>
       {visible && (
         <motion.div
-          className="fixed inset-0 z-40 flex items-center justify-center pointer-events-none"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 pointer-events-none"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
         >
           <motion.div
-            className="flex flex-col items-center gap-3 bg-surface/90 backdrop-blur-sm rounded-3xl px-10 py-8 border border-accent/50"
-            initial={{ scale: 0.7, y: 30 }}
-            animate={{ scale: 1, y: 0 }}
-            exit={{ scale: 0.7, opacity: 0 }}
-            transition={{ type: 'spring', duration: 0.4 }}
+            className="flex flex-col items-center gap-2 bg-surface rounded-3xl px-12 py-10 border border-accent/40"
+            initial={{ opacity: 0, y: 12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.25, ease: EASE }}
           >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1, rotate: [0, -10, 10, 0] }}
-              transition={{ delay: 0.1, duration: 0.4 }}
-            >
-              <CheckCircle2 size={64} className="text-accent" />
-            </motion.div>
-            <div className="text-2xl font-bold text-text-primary">{playerName}</div>
-            <div className="text-accent font-semibold">Wint deze leg!</div>
+            <div className="score-display text-5xl text-text-primary">{playerName}</div>
+            <div className="text-accent font-semibold text-lg">wint deze leg</div>
           </motion.div>
         </motion.div>
       )}

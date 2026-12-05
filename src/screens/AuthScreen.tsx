@@ -35,10 +35,10 @@ export function AuthScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6">
+    <div className="h-screen bg-background flex flex-col items-center justify-center px-6 overflow-hidden">
       <motion.div
         className="w-full max-w-sm"
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
       >
         {/* Logo */}
@@ -46,7 +46,7 @@ export function AuthScreen() {
           <div className="bg-accent/10 rounded-3xl p-5 mb-4">
             <Target size={48} className="text-accent" />
           </div>
-          <h1 className="text-4xl font-black text-text-primary">DartMate</h1>
+          <h1 className="text-4xl font-semibold text-text-primary">DartMate</h1>
           <p className="text-text-secondary mt-1 text-sm">Darts scorekeeping voor thuis</p>
         </div>
 

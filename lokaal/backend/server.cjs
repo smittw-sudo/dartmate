@@ -14,7 +14,7 @@ const ENV_PATH = path.join(__dirname, '.env')
 const FRONTEND_DIST = path.join(__dirname, '..', 'frontend', 'dist')
 
 if (!fs.existsSync(ENV_PATH)) {
-  fs.writeFileSync(ENV_PATH, 'WACHTWOORD=dartmate2024\n')
+  fs.writeFileSync(ENV_PATH, `WACHTWOORD=${crypto.randomBytes(9).toString('base64url')}\n`)
   console.log('📝 .env aangemaakt in backend/ — wijzig WACHTWOORD naar eigen keuze')
 }
 const envVars = {}
@@ -22,7 +22,7 @@ fs.readFileSync(ENV_PATH, 'utf8').split('\n').forEach(line => {
   const [k, ...v] = line.split('=')
   if (k && k.trim()) envVars[k.trim()] = v.join('=').trim()
 })
-const PASSWORD = envVars.WACHTWOORD || 'dartmate2024'
+const PASSWORD = envVars.WACHTWOORD || crypto.randomBytes(9).toString('base64url')
 
 // ── SQLite setup ──────────────────────────────────────────────────────────────
 

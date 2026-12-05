@@ -111,7 +111,7 @@ export function HomeScreen() {
                         {p.nickname && <span className="text-accent text-xs">"{p.nickname}"</span>}
                       </div>
                       <div className="text-text-secondary text-xs mt-0.5">
-                        {p.stats.gamesPlayed} potjes · {winPct}% gewonnen
+                        {p.stats.gamesPlayed} {p.stats.gamesPlayed === 1 ? 'potje' : 'potjes'} · {winPct}% gewonnen
                       </div>
                     </div>
                     <div className="text-right shrink-0">

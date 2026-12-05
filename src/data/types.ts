@@ -51,6 +51,7 @@ export interface Visit {
   isBust: boolean;
   dartsCount?: number;       // altijd 3 in totaalmodus, werkelijk aantal in dartbordmodus
   checkoutDouble?: number;   // segment van de uitgooi-dubbel (1-20 of 50 voor Bull)
+  cricketBefore?: Record<string, Record<number | string, number>>; // Cricket: stand vóór deze beurt (voor Undo)
 }
 
 export interface LegRecord {
@@ -108,6 +109,9 @@ export interface ActiveGameState {
   lastAnimationData?: string;
   isGameOver?: boolean;
   winnerId?: string | null;
+  completedLegs?: LegRecord[]; // afgeronde legs, bewaard bij pauzeren en automatisch opslaan
+  legsToWinSet?: number;       // competitie: legs nodig voor een set (standaard 4)
+  setsToWin?: number;          // competitie: sets nodig voor de winst (1 = klaar na één set)
 }
 
 export interface DartTarget {

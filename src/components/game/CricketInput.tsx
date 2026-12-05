@@ -27,19 +27,22 @@ function HitDots({ existing, added }: { existing: number; added: number }) {
   );
 }
 
-const HIT_OPTIONS: { label: string; value: number }[] = [
-  { label: '—', value: 0 },
-  { label: 'S', value: 1 },
-  { label: 'D', value: 2 },
-  { label: 'T', value: 3 },
+// id = keuze per doel; hits = aantal raakschoten; darts = aantal pijlen dat het kost
+const HIT_OPTIONS: { id: string; label: string; hits: number; darts: number }[] = [
+  { id: '0',  label: '—',  hits: 0, darts: 0 },
+  { id: 'S',  label: 'S',  hits: 1, darts: 1 },
+  { id: 'SS', label: '2S', hits: 2, darts: 2 },
+  { id: 'D',  label: 'D',  hits: 2, darts: 1 },
+  { id: 'T',  label: 'T',  hits: 3, darts: 1 },
 ];
+const optionById = (id: string | undefined) => HIT_OPTIONS.find(o => o.id === id) ?? HIT_OPTIONS[0];
 
 export function CricketInput() {
   const game = useGameStore(s => s.game);
   const submitCricketVisit = useGameStore(s => s.submitCricketVisit);
   const players = useAppStore(s => s.players);
 
-  const [hits, setHits] = useState<Record<string | number, number>>({});
+  const [choice, setChoice] = useState<Record<string | number, string>>({});
 
   if (!game) return null;
 
@@ -49,24 +52,26 @@ export function CricketInput() {
 
   const getKey = (t: CricketTarget) => (t === 'bull' ? 'bull' : t);
 
-  // Each S/D/T = ONE dart (1 dart on single / double / triple ring)
-  // So dart budget = number of targets with a non-— selection (max 3)
-  const totalDarts = Object.values(hits).filter(h => h > 0).length;
+  // S/D/T kost één pijl, 2S kost er twee; maximaal 3 pijlen per beurt
+  const hits: Record<string | number, number> = Object.fromEntries(
+    Object.entries(choice).map(([k, id]) => [k, optionById(id).hits]),
+  );
+  const totalDarts = Object.values(choice).reduce((sum, id) => sum + optionById(id).darts, 0);
 
-  const selectHits = (t: CricketTarget, value: number) => {
+  const selectOption = (t: CricketTarget, id: string) => {
     const key = getKey(t);
-    setHits(prev => ({ ...prev, [key]: value }));
+    setChoice(prev => ({ ...prev, [key]: id }));
   };
 
   const handleConfirm = () => {
     const entries = openTargets.map(t => ({ target: t, hits: hits[getKey(t)] ?? 0 }));
-    submitCricketVisit(entries);
-    setHits({});
+    submitCricketVisit(entries, totalDarts > 0 ? totalDarts : undefined);
+    setChoice({});
   };
 
   const handleMiss = () => {
     submitCricketVisit([]);
-    setHits({});
+    setChoice({});
   };
 
   return (
@@ -139,6 +144,8 @@ export function CricketInput() {
               const existing = progress[key] ?? 0;
               const needed = REQUIRED_HITS - existing;
               const selected = hits[key] ?? 0;
+              const selectedId = choice[key] ?? '0';
+              const dartsHere = optionById(selectedId).darts;
               const label = t === 'bull' ? 'Bull' : String(t);
               const isFirst = idx === 0;
 
@@ -160,20 +167,18 @@ export function CricketInput() {
                   {/* S / D / T buttons */}
                   <div className="flex gap-1.5 ml-auto">
                     {HIT_OPTIONS.map(opt => {
-                      const isSelected = selected === opt.value;
-                      // Each S/D/T = 1 dart. Disable if:
-                      // - Would add a NEW dart (this target has no selection) but budget is full
-                      // - OR hits needed for this target < opt.value
-                      const hasSelectionHere = selected > 0;
-                      const dartsIfSelected = hasSelectionHere ? totalDarts : totalDarts + 1;
-                      const wouldExceedDarts = opt.value > 0 && dartsIfSelected > 3;
-                      const exceedsNeed = opt.value > 0 && opt.value > needed;
+                      const isSelected = selectedId === opt.id;
+                      // Uitschakelen als de pijlen op zouden raken of als er meer
+                      // raakschoten zijn dan dit doel nog nodig heeft
+                      const dartsIfSelected = totalDarts - dartsHere + opt.darts;
+                      const wouldExceedDarts = opt.hits > 0 && dartsIfSelected > 3;
+                      const exceedsNeed = opt.hits > 0 && opt.hits > needed;
                       const disabled = !isSelected && (wouldExceedDarts || exceedsNeed);
 
                       return (
                         <button
-                          key={opt.value}
-                          onPointerDown={() => !disabled && selectHits(t, opt.value)}
+                          key={opt.id}
+                          onPointerDown={() => !disabled && selectOption(t, opt.id)}
                           disabled={disabled}
                           className={`w-10 h-10 rounded-xl text-sm font-semibold touch-manipulation transition-colors ${
                             isSelected

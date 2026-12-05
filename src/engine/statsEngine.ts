@@ -69,7 +69,7 @@ export function updateStatsAfterGame(
   let dartsThisGame = 0;
   let scoredThisGame = 0;
   let checkoutAttempts = 0;
-  let checkoutHit = false;
+  let checkoutHits = 0;
 
   for (const leg of game.legs) {
     const playerVisits = leg.visits.filter(v => v.playerId === player.id);
@@ -93,7 +93,7 @@ export function updateStatsAfterGame(
       if (lastVisit && !lastVisit.isBust) {
         const remaining = lastVisit.remainingAfter;
         if (remaining === 0 && leg.winnerId === player.id) {
-          checkoutHit = true;
+          checkoutHits += 1;
           checkoutAttempts += 1;
           const checkout = lastVisit.totalScore;
           if (checkout > stats.highestCheckout) stats.highestCheckout = checkout;
@@ -123,7 +123,7 @@ export function updateStatsAfterGame(
   stats.totalDartsThrown += dartsThisGame;
   stats.totalScored += scoredThisGame;
   stats.checkoutAttempts += checkoutAttempts;
-  if (checkoutHit) stats.checkoutHits += 1;
+  stats.checkoutHits += checkoutHits;
 
   if (dartsThisGame > 0) {
     const gameAvg = calculateAverage(scoredThisGame, dartsThisGame);

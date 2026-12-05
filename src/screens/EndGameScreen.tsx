@@ -64,8 +64,9 @@ export function EndGameScreen() {
       format: snapshot.format,
       playerIds: reversed,
       teams: snapshot.teams,
-      legsToWinSet: 4,
-      setsToWin: 3,
+      legsToWinSet: snapshot.legsToWinSet ?? 4,
+      setsToWin: snapshot.setsToWin ?? 1,
+      playerStartingScores: snapshot.playerStartingScores,
     });
     navigate('/spel');
   };
@@ -104,12 +105,16 @@ export function EndGameScreen() {
           {snapshot.playerIds.map(pid => {
             const p = resolvePlayer(pid, players);
             const legsWon = snapshot.legsWon[pid] ?? 0;
+            const showSets = (snapshot.setsToWin ?? 1) > 1;
+            const setsWon = snapshot.setsWon?.[pid] ?? 0;
             return (
               <div key={pid} className="flex items-center gap-3">
                 <PlayerAvatar name={p?.name ?? '?'} avatarUrl={p?.avatarUrl} size="sm" />
                 <span className="flex-1 text-text-primary font-semibold">{p?.nickname || p?.name}</span>
                 <span className={`font-semibold text-lg ${pid === snapshot.winnerId ? 'text-accent' : 'text-text-secondary'}`}>
-                  {legsWon} {legsWon === 1 ? 'leg' : 'legs'}
+                  {showSets
+                    ? `${setsWon} ${setsWon === 1 ? 'set' : 'sets'}`
+                    : `${legsWon} ${legsWon === 1 ? 'leg' : 'legs'}`}
                 </span>
                 {pid === snapshot.winnerId && <Trophy size={16} className="text-warning" />}
               </div>

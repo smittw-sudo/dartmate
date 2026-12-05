@@ -278,7 +278,7 @@ function TrainingContent({ playerId }: { playerId: string }) {
             <p className="text-text-secondary text-xs">Sessie wordt na afloop gewist</p>
           ) : avg > 0 && (
             <p className="text-text-secondary text-xs">
-              gem. {avg.toFixed(1)} (laatste {Math.min(player?.stats.recentGameAverages?.length ?? 0, 20)} potjes)
+              gem. {avg.toFixed(1)} (laatste {Math.min(player?.stats.recentGameAverages?.length ?? 0, 20)} {Math.min(player?.stats.recentGameAverages?.length ?? 0, 20) === 1 ? 'potje' : 'potjes'})
             </p>
           )}
         </div>

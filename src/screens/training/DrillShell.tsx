@@ -151,7 +151,7 @@ export function DrillShell({ drillId, children }: DrillShellProps) {
           <div className="px-4 pb-2 shrink-0">
             <HistoryBars scores={scores} higherIsBetter={def.higherIsBetter} />
             <p className="text-text-secondary text-xs mt-1">
-              Laatste {Math.min(scores.length, 10)} sessies
+              {Math.min(scores.length, 10) === 1 ? 'Laatste sessie' : `Laatste ${Math.min(scores.length, 10)} sessies`}
             </p>
           </div>
         )}

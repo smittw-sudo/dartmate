@@ -16,11 +16,12 @@ const GAME_TYPES: { type: GameType; label: string; sub: string }[] = [
   { type: 'cricket', label: 'Cricket', sub: 'Countdown-modus' },
 ];
 
-const FORMATS: { format: GameFormat; label: string; sub: string }[] = [
-  { format: 'single', label: 'Enkelvoudig', sub: '1 leg' },
-  { format: 'bestOf3', label: 'Best of 3', sub: 'Eerst 2 legs' },
-  { format: 'bestOf5', label: 'Best of 5', sub: 'Eerst 3 legs' },
-  { format: 'competition', label: 'Competitie', sub: 'Sets + Legs' },
+const FORMATS: { id: string; format: GameFormat; sets: number; label: string; sub: string }[] = [
+  { id: 'single', format: 'single', sets: 1, label: 'Enkelvoudig', sub: '1 leg' },
+  { id: 'bestOf3', format: 'bestOf3', sets: 1, label: 'Best of 3', sub: 'Eerst 2 legs' },
+  { id: 'bestOf5', format: 'bestOf5', sets: 1, label: 'Best of 5', sub: 'Eerst 3 legs' },
+  { id: 'comp1', format: 'competition', sets: 1, label: 'Competitie, 1 set', sub: 'Eerst 4 legs' },
+  { id: 'comp3', format: 'competition', sets: 2, label: 'Competitie, best of 3 sets', sub: 'Eerst 2 sets van 4 legs' },
 ];
 
 const HANDICAP_SCORES = [101, 170, 201, 301, 401, 501];
@@ -35,6 +36,7 @@ export function NewGameScreen() {
   const [step, setStep] = useState<Step>('type');
   const [gameType, setGameType] = useState<GameType>('x01_501');
   const [format, setFormat] = useState<GameFormat>('single');
+  const [setsToWin, setSetsToWin] = useState(1);
   const [selectedPlayerIds, setSelectedPlayerIds] = useState<string[]>([]);
   const [teams, setTeams] = useState<string[][] | null>(null);
   const [teamsEnabled, setTeamsEnabled] = useState(false);
@@ -76,7 +78,7 @@ export function NewGameScreen() {
       playerIds: selectedPlayerIds,
       teams: teamsEnabled ? teams : null,
       legsToWinSet: 4,
-      setsToWin: 3,
+      setsToWin: format === 'competition' ? setsToWin : 1,
       playerStartingScores: isHandicap ? playerStartingScores : undefined,
     });
     navigate('/spel');
@@ -155,19 +157,22 @@ export function NewGameScreen() {
               className="space-y-3"
             >
               <h2 className="text-xl font-semibold text-text-primary mb-4">Formaat</h2>
-              {FORMATS.map(({ format: f, label, sub }) => (
+              {FORMATS.map(({ id, format: f, sets, label, sub }) => {
+                const isChosen = format === f && (f !== 'competition' || setsToWin === sets);
+                return (
                 <button
-                  key={f}
-                  onPointerDown={() => { setFormat(f); setStep('players'); }}
-                  className={`w-full bg-surface rounded-2xl p-5 flex items-center justify-between touch-manipulation ${format === f ? 'border-2 border-accent' : 'border-2 border-transparent'}`}
+                  key={id}
+                  onPointerDown={() => { setFormat(f); setSetsToWin(sets); setStep('players'); }}
+                  className={`w-full bg-surface rounded-2xl p-5 flex items-center justify-between touch-manipulation ${isChosen ? 'border-2 border-accent' : 'border-2 border-transparent'}`}
                 >
                   <div className="text-left">
                     <div className="text-text-primary font-semibold text-xl">{label}</div>
                     <div className="text-text-secondary text-sm">{sub}</div>
                   </div>
-                  {format === f && <Check size={20} className="text-accent" />}
+                  {isChosen && <Check size={20} className="text-accent" />}
                 </button>
-              ))}
+                );
+              })}
             </motion.div>
           )}
 

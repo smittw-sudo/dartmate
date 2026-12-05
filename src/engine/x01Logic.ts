@@ -87,11 +87,10 @@ export function advanceLeg(state: ActiveGameState): ActiveGameState {
     };
   }
 
-  // Rotate: loser of leg throws first next leg
-  const loserIdx = state.playerIds.findIndex(id => id !== legWinner);
-  // Actually: loser of leg starts next leg
-  const legLoser = state.playerIds.find(id => id !== legWinner) ?? state.playerIds[0];
-  const newFirstPlayerIdx = state.playerIds.indexOf(legLoser);
+  // Om en om: de speler na de vorige beginner begint de volgende leg
+  const prevStarterIdx = Math.max(0, state.playerIds.indexOf(state.firstPlayerThisLeg));
+  const newFirstPlayerIdx = (prevStarterIdx + 1) % state.playerIds.length;
+  const legLoser = state.playerIds[newFirstPlayerIdx];
 
   // Reset scores for new leg — gebruik per-speler vertrekpunt bij handicap
   const newScores: Record<string, number> = {};

@@ -7,6 +7,8 @@ interface BrokenAnimationProps {
   onDone: () => void;
 }
 
+const EASE = [0.2, 0.8, 0.2, 1] as const;
+
 export function BrokenAnimation({ visible, playerName, onDone }: BrokenAnimationProps) {
   useEffect(() => {
     if (visible) {
@@ -23,34 +25,22 @@ export function BrokenAnimation({ visible, playerName, onDone }: BrokenAnimation
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
         >
           <motion.div
             className="text-center"
-            animate={{ x: [-8, 8, -8, 8, -4, 4, 0] }}
-            transition={{ duration: 0.5, repeat: 2, repeatType: 'loop' }}
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.25, ease: EASE }}
           >
-            <motion.div
-              className="text-danger text-6xl font-black uppercase tracking-widest"
-              initial={{ scale: 0.5, y: -50 }}
-              animate={{ scale: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-            >
-              {playerName}
-            </motion.div>
-            <motion.div
-              className="text-danger text-5xl font-black uppercase mt-2"
-              initial={{ scale: 0.5, y: 50 }}
-              animate={{ scale: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 15, delay: 0.1 }}
-            >
-              IS GEBROKEN!
-            </motion.div>
+            <div className="score-display text-danger text-7xl leading-none">{playerName}</div>
+            <div className="text-danger text-3xl font-semibold mt-3">is gebroken</div>
           </motion.div>
           <motion.div
             className="mt-8 text-text-secondary text-lg"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
+            transition={{ delay: 0.3, duration: 0.2 }}
           >
             Eerste speler verliest het potje
           </motion.div>

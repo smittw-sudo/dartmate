@@ -1,4 +1,4 @@
-export type GameType = 'x01_501' | 'x01_301' | 'x01_101' | 'cricket';
+export type GameType = 'x01_501' | 'x01_301' | 'x01_101' | 'cricket' | 'x01_handicap';
 export type GameFormat = 'single' | 'bestOf3' | 'bestOf5' | 'competition';
 export type InputMode = 'total' | 'dartboard';
 
@@ -31,7 +31,8 @@ export interface PlayerStats {
   bestLegDarts: number;
   bestGameAverage: number;
   worstGameAverage: number;
-  recentGameAverages: number[]; // laatste ≤20 X01-potje-gemiddelden, meest recent eerst
+  recentGameAverages: number[]; // @deprecated — gebruik recentGameData voor gewogen berekening
+  recentGameData?: Array<{ scored: number; darts: number }>; // laatste ≤20 X01-potjes, meest recent eerst
   cricketGamesPlayed: number;
   cricketGamesWon: number;
 }
@@ -66,6 +67,7 @@ export interface GameRecord {
   gameType: GameType;
   format: GameFormat;
   startingScore: number;
+  playerStartingScores?: Record<string, number>; // handicap: per-speler vertrekpunt
   date: string;
   duration: number;
   playerIds: string[];
@@ -85,6 +87,7 @@ export interface ActiveGameState {
   gameType: GameType;
   format: GameFormat;
   startingScore: number;
+  playerStartingScores?: Record<string, number>; // handicap: per-speler vertrekpunt
   playerIds: string[];
   teams: string[][] | null;
   scores: Record<string, number>;
@@ -144,6 +147,7 @@ export const defaultStats = (): PlayerStats => ({
   bestGameAverage: 0,
   worstGameAverage: 0,
   recentGameAverages: [],
+  recentGameData: [],
   cricketGamesPlayed: 0,
   cricketGamesWon: 0,
 });

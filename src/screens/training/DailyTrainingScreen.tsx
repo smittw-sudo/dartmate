@@ -41,14 +41,14 @@ export function DailyTrainingScreen() {
           <ArrowLeft size={24} className="text-text-primary" />
         </button>
         <div className="flex-1">
-          <h1 className="text-xl font-bold text-text-primary">Dagelijkse Training</h1>
+          <h1 className="text-xl font-semibold text-text-primary">Dagelijkse training</h1>
           <p className="text-text-secondary text-xs">
             {selectedPlayer ? `${selectedPlayer.nickname || selectedPlayer.name} · ` : ''}Niveau {level} · {LEVEL_LABELS[level - 1]} · ~{totalMin} minuten
           </p>
         </div>
         <div className="flex items-center gap-1 bg-surface rounded-xl px-2 py-1">
           <Clock size={14} className="text-accent" />
-          <span className="text-accent text-sm font-bold">{totalMin} min</span>
+          <span className="text-accent text-sm font-semibold">{totalMin} min</span>
         </div>
       </div>
 
@@ -63,7 +63,7 @@ export function DailyTrainingScreen() {
               className="w-full bg-surface rounded-2xl p-4 flex items-center gap-4 active:bg-surface2 touch-manipulation text-left"
             >
               <div className="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center shrink-0">
-                <span className="text-accent font-black text-sm">{i + 1}</span>
+                <span className="text-accent font-semibold text-sm">{i + 1}</span>
               </div>
               <div className="flex-1">
                 <p className="text-text-primary font-semibold">{def.title}</p>
@@ -75,11 +75,11 @@ export function DailyTrainingScreen() {
         })}
 
         <div className="bg-surface rounded-2xl p-4 mt-4">
-          <p className="text-text-secondary text-xs font-bold uppercase tracking-wider mb-1">Afsluiting</p>
+          <p className="text-text-secondary text-sm font-medium mb-1">Afsluiting</p>
           <p className="text-text-primary text-sm">Speel 1 leg 501 om je training af te ronden.</p>
           <button
             onPointerDown={() => navigate('/nieuw-spel')}
-            className="mt-3 w-full bg-accent rounded-xl py-2.5 text-black font-bold touch-manipulation active:scale-95 transition-transform text-sm"
+            className="mt-3 w-full bg-accent rounded-xl py-2.5 text-black font-semibold touch-manipulation transition-transform text-sm"
           >
             Start 501 Leg →
           </button>

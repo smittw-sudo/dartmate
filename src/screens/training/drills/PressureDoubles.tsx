@@ -57,7 +57,7 @@ export function PressureDoubles() {
           <div className="space-y-4">
             <div className="bg-surface rounded-2xl p-6 text-center">
               <p className="text-text-secondary text-sm mb-1">Pijlen gebruikt</p>
-              <p className="text-6xl font-black text-accent">{darts}</p>
+              <p className="text-6xl font-semibold text-accent">{darts}</p>
               <p className="text-text-secondary text-sm mt-1">voor alle {DOUBLES.length} dubbels</p>
             </div>
             <Button variant="primary" size="lg" fullWidth onPointerDown={restart}>Opnieuw</Button>
@@ -69,15 +69,15 @@ export function PressureDoubles() {
               <div className="flex justify-between mb-2">
                 <div>
                   <p className="text-text-secondary text-xs">Dubbel</p>
-                  <p className="text-5xl font-black text-accent">{LABEL(DOUBLES[idx])}</p>
+                  <p className="text-5xl font-semibold text-accent">{LABEL(DOUBLES[idx])}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-text-secondary text-xs">Pijlen</p>
-                  <p className="text-5xl font-black text-text-primary tabular">{darts}</p>
+                  <p className="text-5xl font-semibold text-text-primary tabular">{darts}</p>
                 </div>
               </div>
               {lastResult === 'single' && (
-                <p className="text-yellow-400 text-sm font-semibold">⚠ Single geraakt — blijf op {LABEL(DOUBLES[idx])}</p>
+                <p className="text-yellow-400 text-sm font-semibold">Single geraakt, blijf op {LABEL(DOUBLES[idx])}</p>
               )}
               <div className="w-full bg-surface2 rounded-full h-2 mt-2">
                 <div className="bg-accent h-2 rounded-full" style={{ width: `${(idx / DOUBLES.length) * 100}%` }} />
@@ -88,21 +88,21 @@ export function PressureDoubles() {
             <div className="grid grid-cols-3 gap-2">
               <button
                 onPointerDown={registerHit}
-                className="h-24 bg-accent rounded-2xl text-black font-black text-lg active:scale-95 transition-transform touch-manipulation"
+                className="h-24 bg-accent rounded-2xl text-black font-semibold text-lg transition-transform touch-manipulation"
               >
-                ✓ Dubbel!
+                Dubbel
               </button>
               <button
                 onPointerDown={registerSingle}
-                className="h-24 bg-yellow-500/20 border border-yellow-500 rounded-2xl text-yellow-400 font-black text-lg active:scale-95 transition-transform touch-manipulation"
+                className="h-24 bg-yellow-500/20 border border-yellow-500 rounded-2xl text-yellow-400 font-semibold text-lg transition-transform touch-manipulation"
               >
                 ↩ Single
               </button>
               <button
                 onPointerDown={registerMiss}
-                className="h-24 bg-surface2 rounded-2xl text-text-primary font-black text-lg active:scale-95 transition-transform touch-manipulation"
+                className="h-24 bg-surface2 rounded-2xl text-text-primary font-semibold text-lg transition-transform touch-manipulation"
               >
-                ✗ Mis
+                Mis
               </button>
             </div>
 

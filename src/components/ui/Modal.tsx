@@ -26,14 +26,14 @@ export function Modal({ open, onClose, children, title }: ModalProps) {
 
           {/* Content */}
           <motion.div
-            className="relative z-10 bg-surface border border-surface2 rounded-3xl p-6 max-w-lg w-full shadow-2xl"
+            className="relative z-10 bg-surface border border-surface2 rounded-3xl p-6 max-w-lg w-full"
             initial={{ scale: 0.9, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0, y: 20 }}
             transition={{ type: 'spring', duration: 0.3 }}
           >
             {title && (
-              <h2 className="text-xl font-bold text-text-primary mb-4">{title}</h2>
+              <h2 className="text-xl font-semibold text-text-primary mb-4">{title}</h2>
             )}
             {children}
           </motion.div>

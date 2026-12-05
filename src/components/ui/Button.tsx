@@ -15,7 +15,7 @@ export function Button({
   className = '',
   ...props
 }: ButtonProps) {
-  const base = 'inline-flex items-center justify-center font-semibold rounded-2xl transition-all active:scale-95 select-none touch-manipulation';
+  const base = 'inline-flex items-center justify-center font-semibold rounded-2xl transition-colors select-none touch-manipulation';
 
   const variants = {
     primary: 'bg-accent text-black hover:bg-accent-dim active:bg-accent-dim',

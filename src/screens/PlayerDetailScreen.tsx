@@ -3,8 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppStore } from '../store/appStore';
 import { PlayerAvatar } from '../components/ui/PlayerAvatar';
-import { ArrowLeft, Pencil, Camera, X } from 'lucide-react';
-import { getWinPercentage, getAverageFromStats, getCheckoutPercentage, getTopDoubles, getGameAverage } from '../engine/statsEngine';
+import { ArrowLeft, Pencil, Camera, X, RefreshCw } from 'lucide-react';
+import { getWinPercentage, getAverageFromStats, getRecentAverageFromStats, getCheckoutPercentage, getTopDoubles, getGameAverage, rebuildPlayerStats } from '../engine/statsEngine';
 import { fetchGames } from '../lib/supabase';
 import { Button } from '../components/ui/Button';
 
@@ -31,7 +31,7 @@ function WinBar({ pct, label }: { pct: number; label: string }) {
           className="h-full bg-accent rounded-full"
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
+          transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
         />
       </div>
     </div>
@@ -51,7 +51,7 @@ function ScoreChart({ bands }: { bands: number[] }) {
               className="h-full bg-accent rounded-full"
               initial={{ width: 0 }}
               animate={{ width: `${(bands[i] / max) * 100}%` }}
-              transition={{ duration: 0.5, ease: 'easeOut', delay: i * 0.07 }}
+              transition={{ delay: i * 0.03, duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
             />
           </div>
           <span className="text-text-secondary text-xs w-6 text-right shrink-0">{bands[i]}</span>
@@ -64,7 +64,7 @@ function ScoreChart({ bands }: { bands: number[] }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="bg-surface rounded-2xl p-4 space-y-1">
-      <h3 className="text-accent text-xs font-bold uppercase tracking-wider mb-2">{title}</h3>
+      <h3 className="text-text-secondary text-sm font-medium mb-2">{title}</h3>
       {children}
     </div>
   );
@@ -114,6 +114,7 @@ export function PlayerDetailScreen() {
   const [editBio, setEditBio] = useState('');
   const [editAvatarUrl, setEditAvatarUrl] = useState<string | undefined>(undefined);
   const [saving, setSaving] = useState(false);
+  const [rebuilding, setRebuilding] = useState(false);
 
   const openEdit = () => {
     if (!player) return;
@@ -130,6 +131,21 @@ export function PlayerDetailScreen() {
     const compressed = await compressImage(file);
     setEditAvatarUrl(compressed);
     e.target.value = '';
+  };
+
+  const handleRebuildStats = async () => {
+    if (!player || rebuilding) return;
+    setRebuilding(true);
+    try {
+      const allGames = await fetchGames();
+      const playerGames = allGames.filter(g => g.isComplete && g.playerIds.includes(player.id));
+      const rebuilt = rebuildPlayerStats(player, playerGames);
+      await updatePlayer(rebuilt);
+    } catch (e) {
+      console.error('Rebuild mislukt:', e);
+    } finally {
+      setRebuilding(false);
+    }
   };
 
   const handleSave = async () => {
@@ -250,14 +266,14 @@ export function PlayerDetailScreen() {
   const periodLabel = period === 'month' ? ' · 30 dagen' : period === 'quarter' ? ' · 3 mnd' : '';
 
   return (
-    <div className="h-screen bg-background flex flex-col">
+    <div className="h-screen bg-background flex flex-col pt-safe-top pb-safe-bottom">
       {/* Header */}
       <div className="flex items-center gap-3 px-6 pt-8 pb-4 shrink-0">
         <button onPointerDown={() => navigate(-1)} className="p-2 touch-manipulation">
           <ArrowLeft size={24} className="text-text-primary" />
         </button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-text-primary leading-tight">{player.name}</h1>
+          <h1 className="text-2xl font-semibold text-text-primary leading-tight">{player.name}</h1>
           {player.nickname && (
             <p className="text-accent text-sm font-medium">"{player.nickname}"</p>
           )}
@@ -307,7 +323,10 @@ export function PlayerDetailScreen() {
         </div>
 
         <Section title={`Scoring (X01)${periodLabel}`}>
-          <StatRow label="3-pijl gemiddelde" value={getAverageFromStats(stats).toFixed(1)} />
+          <StatRow label="Carrière-gemiddelde" value={getAverageFromStats(stats).toFixed(1)} />
+          {(stats.recentGameData?.length ?? 0) > 0 && (
+            <StatRow label="Huidige vorm (laatste 20)" value={getRecentAverageFromStats(stats).toFixed(1)} />
+          )}
           {bestAvg > 0 && <StatRow label="Beste pot-gemiddelde" value={bestAvg.toFixed(1)} />}
           {worstAvg > 0 && <StatRow label="Slechtste pot-gemiddelde" value={worstAvg.toFixed(1)} />}
           {highestVisit > 0 && <StatRow label="Hoogste beurt-score" value={highestVisit} />}
@@ -319,7 +338,7 @@ export function PlayerDetailScreen() {
           {avgDartsPerLeg > 0 && <StatRow label="Gem. pijlen per leg" value={avgDartsPerLeg.toFixed(1)} />}
           {scoreBands.some(b => b > 0) && (
             <>
-              <div className="text-text-secondary text-xs pt-2 pb-0.5 uppercase tracking-wider">Score-verdeling</div>
+              <div className="text-text-secondary text-xs pt-2 pb-0.5">Score-verdeling</div>
               <ScoreChart bands={scoreBands} />
             </>
           )}
@@ -347,6 +366,16 @@ export function PlayerDetailScreen() {
           {cricketAvgDarts > 0 && <StatRow label="Gem. pijlen per spel" value={cricketAvgDarts.toFixed(1)} />}
           {cricketAvgFinish > 0 && <StatRow label="Gem. eindpijlen" value={cricketAvgFinish.toFixed(1)} />}
         </Section>
+
+        {/* Statistieken herbouwen */}
+        <button
+          onPointerDown={handleRebuildStats}
+          disabled={rebuilding}
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-surface text-text-secondary text-sm touch-manipulation active:bg-surface2 disabled:opacity-50"
+        >
+          <RefreshCw size={16} className={rebuilding ? 'animate-spin' : ''} />
+          {rebuilding ? 'Bezig met herbouwen…' : 'Statistieken herbouwen (terugwerkend)'}
+        </button>
       </div>
 
       {/* Edit sheet */}
@@ -369,14 +398,14 @@ export function PlayerDetailScreen() {
             >
               {/* Sheet header */}
               <div className="flex items-center justify-between px-6 pt-6 pb-4 shrink-0">
-                <h2 className="text-xl font-bold text-text-primary">Profiel bewerken</h2>
+                <h2 className="text-xl font-semibold text-text-primary">Profiel bewerken</h2>
                 <button onPointerDown={() => setShowEdit(false)}>
                   <X size={24} className="text-text-secondary" />
                 </button>
               </div>
 
               {/* Sheet body */}
-              <div className="flex-1 overflow-y-auto px-6 pb-4 space-y-5">
+              <div className="flex-1 overflow-y-auto px-6 pb-4 space-y-5" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 2rem)' }}>
                 {/* Avatar picker */}
                 <div className="flex flex-col items-center gap-3">
                   <div className="relative">
@@ -407,7 +436,7 @@ export function PlayerDetailScreen() {
 
                 {/* Name */}
                 <div>
-                  <label className="text-text-secondary text-xs uppercase tracking-wider font-semibold block mb-1.5">Naam</label>
+                  <label className="text-text-secondary text-sm font-medium block mb-1.5">Naam</label>
                   <input
                     type="text"
                     value={editName}
@@ -418,7 +447,7 @@ export function PlayerDetailScreen() {
 
                 {/* Nickname */}
                 <div>
-                  <label className="text-text-secondary text-xs uppercase tracking-wider font-semibold block mb-1.5">Artiestennaam / Bijnaam</label>
+                  <label className="text-text-secondary text-sm font-medium block mb-1.5">Artiestennaam of bijnaam</label>
                   <input
                     type="text"
                     value={editNickname}
@@ -430,7 +459,7 @@ export function PlayerDetailScreen() {
 
                 {/* Bio */}
                 <div>
-                  <label className="text-text-secondary text-xs uppercase tracking-wider font-semibold block mb-1.5">Korte bio</label>
+                  <label className="text-text-secondary text-sm font-medium block mb-1.5">Korte bio</label>
                   <textarea
                     value={editBio}
                     onChange={e => setEditBio(e.target.value)}

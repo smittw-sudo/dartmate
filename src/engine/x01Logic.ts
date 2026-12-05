@@ -4,6 +4,7 @@ export function getStartingScore(gameType: string): number {
   if (gameType === 'x01_501') return 501;
   if (gameType === 'x01_301') return 301;
   if (gameType === 'x01_101') return 101;
+  if (gameType === 'x01_handicap') return 501; // fallback, echte scores in playerStartingScores
   return 501;
 }
 
@@ -92,10 +93,10 @@ export function advanceLeg(state: ActiveGameState): ActiveGameState {
   const legLoser = state.playerIds.find(id => id !== legWinner) ?? state.playerIds[0];
   const newFirstPlayerIdx = state.playerIds.indexOf(legLoser);
 
-  // Reset scores for new leg
+  // Reset scores for new leg — gebruik per-speler vertrekpunt bij handicap
   const newScores: Record<string, number> = {};
   for (const pid of state.playerIds) {
-    newScores[pid] = state.startingScore;
+    newScores[pid] = state.playerStartingScores?.[pid] ?? state.startingScore;
   }
 
   return {

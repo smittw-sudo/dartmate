@@ -1,86 +1,69 @@
 # DartMate
 
-Een volledig offline Progressive Web App (PWA) voor darts-scorekeeping. Geoptimaliseerd voor iPad (touch, landscape en portrait). Geen server nodig, installeerbaar via Safari.
+Dart-scorer voor de iPad. Draait lokaal op de iMac thuis, zonder internet of online diensten.
 
-## Functionaliteiten
+## Wat erin zit
 
-- **501 / 301 / 101** – X01-spellen met double-out
-- **Cricket Countdown** – Van 20 t/m 10 + Bull
-- **Spelerprofielen** – Stats, gemiddelden, checkout%, favoriete dubbels
-- **Checkout-suggesties** – Dynamisch bijgewerkt na elke pijl, met voorkeursleren
-- **Interactief SVG dartbord** – Tik per segment, single/double/triple
-- **Animaties** – 180!, Gebroken, Leg gewonnen
-- **Pauze/Hervat** – Tot 5 simultane potjes
-- **Geschiedenis** – Alle potjes opgeslagen in IndexedDB
-- **PWA** – Offline-first, installeerbaar als iPad-app
+- **501, 301 en 101** met double-out, en **Cricket Countdown** (20 tot en met 10 en Bull)
+- **Dubbels** (koppels) en een **competitie** met onderlinge stand
+- **Training**: twaalf oefeningen, een dagtraining en persoonlijke records per speler
+- **Spelers** met statistieken, gemiddelden, uitgooipercentage en favoriete dubbels
+- **Uitgooisuggesties** die na elke pijl worden bijgewerkt
+- **Geschiedenis** van alle potjes, en gepauzeerde potjes die je later afmaakt
 
-## Setup
+## Opbouw
 
-```bash
+```
+dartmate/                 (map op de iMac: ~/thuisapps/dartmate)
+├── frontend/             deze repository: React-app
+├── backend/server.cjs    Express-server met SQLite, poort 3002
+├── data/dartmate.db      database (spelers, potjes, training)
+├── start.command         app starten
+└── setup.command         eenmalig installeren en bouwen
+```
+
+Een kopie van de server en de startscripts staat in deze repository in `lokaal/`.
+De database en `backend/.env` (wachtwoord) staan niet in git.
+
+## Gebruik
+
+1. Eenmalig: dubbelklik `setup.command`. Dat installeert de server en bouwt de app.
+2. Starten: dubbelklik `start.command`. De browser opent http://localhost:3002.
+   Laat het Terminal-venster open zolang je speelt.
+3. Herstarten vanuit Terminal:
+
+   ```
+   kill $(lsof -ti tcp:3002); sleep 1; open ~/thuisapps/dartmate/start.command
+   ```
+
+Op de iPad open je `http://<ip-van-de-imac>:3002` in Safari en kies je
+"Zet op beginscherm". Buiten de iMac vraagt de app om het wachtwoord uit
+`backend/.env` (`WACHTWOORD=...`).
+
+## Na een wijziging in de app
+
+```
+cd frontend
 npm install
-npm run dev
-```
-
-De app draait op `http://localhost:5173`
-
-## Builden
-
-```bash
 npm run build
-npm run preview
 ```
 
-## Deploy naar Vercel
-
-1. Push naar GitHub repository
-2. Ga naar [vercel.com](https://vercel.com) → "Add New Project"
-3. Selecteer je GitHub repository
-4. Klik "Deploy" — Vercel detecteert Vite automatisch
-5. Na deploy: kopieer de URL (bijv. `https://dartmate.vercel.app`)
-
-## Installeren op iPad
-
-1. Open de gehoste URL in **Safari** op je iPad
-2. Tik op het **Deel-knopje** (vierkant met pijltje omhoog)
-3. Scroll naar beneden → **"Voeg toe aan beginscherm"**
-4. Tik **"Voeg toe"** — de app staat nu op je beginscherm
-5. Open de app: hij start in volledig scherm, zonder adresbalk
+Herstart daarna de server. De nieuwe versie verschijnt na één keer verversen.
 
 ## Spelregels
 
-### X01 (501 / 301 / 101)
-- Beide spelers beginnen op de startwaarde (bijv. 501)
-- Spelers gooien beurtelings 3 pijlen
-- Doel: score terug naar precies nul
-- **Double out verplicht**: de laatste pijl moet op een dubbel of bullseye landen
-- **Bust**: als je score onder 0 of op 1 uitkomt, vervalt de beurt en wordt de score hersteld
-- **Bogey-nummers** (159, 162, 163, 165, 166, 168, 169): niet uitgooi-baar
+**X01**: beide spelers beginnen op de startscore en gooien om de beurt drie pijlen.
+Je moet precies op nul eindigen, met de laatste pijl op een dubbel of de bull.
+Kom je onder nul of op 1 uit, dan vervalt de beurt (bust).
 
-### Cricket Countdown
-- Doelgetallen in volgorde: 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, Bull
-- 3 hits nodig om elk getal af te sluiten
-- Single = 1 hit, Double = 2 hits, Triple = 3 hits
-- Outer Bull = 1 hit, Bullseye = 2 hits
-- Eerste speler die alle getallen afsluit wint
+**Cricket Countdown**: gooi de getallen 20 tot en met 10 en de bull op volgorde dicht.
+Elk getal heeft drie treffers nodig: enkel telt 1, dubbel 2, triple 3.
+Wie als eerste alles dicht heeft, wint.
 
-### Gebroken systeem
-Als de speler die als **eerste** gooide in een potje het potje **verliest**, is hij/zij gebroken. Dit wordt bijgehouden in de statistieken.
+**Gebroken**: verliest de speler die het potje begon, dan is hij gebroken.
+Dat wordt bijgehouden in de statistieken.
 
-## Architectuur
+## Techniek
 
-```
-src/
-├── components/
-│   ├── dartboard/       # SVG dartbord component
-│   ├── game/            # Score-invoer (totaal, dartbord, cricket)
-│   ├── ui/              # Herbruikbare UI-elementen
-│   └── animations/      # Framer Motion animaties
-├── screens/             # Alle schermen (Home, Spelers, Spel, etc.)
-├── store/               # Zustand state management
-├── data/                # TypeScript types, IndexedDB, checkout-tabel
-├── engine/              # Spellogica (X01, Cricket, checkout, stats)
-├── hooks/               # React hooks
-└── utils/               # Haptics, helpers
-```
-
-**Tech stack:** React 18 + TypeScript · Vite · Tailwind CSS v4 · Zustand · IndexedDB (idb) · Framer Motion · PWA (vite-plugin-pwa)
+React 18 en TypeScript, Vite, Tailwind CSS 4, Zustand, Framer Motion.
+De server gebruikt Express en better-sqlite3.

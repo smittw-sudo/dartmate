@@ -39,7 +39,7 @@ export function NumericPad({
     <div className="flex flex-col gap-2 w-full max-w-xs mx-auto">
       {/* Display */}
       <div className="bg-surface2 rounded-2xl p-4 text-center">
-        <span className="text-5xl font-bold tabular text-text-primary">{value || '0'}</span>
+        <span className="text-5xl font-semibold tabular text-text-primary">{value || '0'}</span>
       </div>
 
       {/* Keys */}
@@ -49,7 +49,7 @@ export function NumericPad({
             key={k}
             onPointerDown={() => handleDigit(k)}
             disabled={disabled}
-            className="h-14 bg-surface2 rounded-xl text-2xl font-bold text-text-primary active:bg-inactive touch-manipulation select-none"
+            className="h-14 bg-surface2 rounded-xl text-2xl font-semibold text-text-primary active:bg-inactive touch-manipulation select-none"
           >
             {k}
           </button>
@@ -59,7 +59,7 @@ export function NumericPad({
         <button
           onPointerDown={() => handleDigit('0')}
           disabled={disabled}
-          className="h-14 bg-surface2 rounded-xl text-2xl font-bold text-text-primary active:bg-inactive touch-manipulation select-none"
+          className="h-14 bg-surface2 rounded-xl text-2xl font-semibold text-text-primary active:bg-inactive touch-manipulation select-none"
         >
           0
         </button>
@@ -76,7 +76,7 @@ export function NumericPad({
       <div className="flex gap-2 mt-1">
         {onBust && (
           <Button variant="danger" size="lg" className="flex-1" onPointerDown={onBust} disabled={disabled}>
-            BUST
+            Bust
           </Button>
         )}
         <Button

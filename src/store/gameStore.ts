@@ -17,6 +17,7 @@ interface GameConfig {
   teams: string[][] | null;
   legsToWinSet: number;
   setsToWin: number;
+  playerStartingScores?: Record<string, number>;
 }
 
 interface GameStore {
@@ -36,6 +37,7 @@ interface GameStore {
   addDartToVisit: (dart: DartThrow) => void;
   removeDartFromVisit: () => void;
   pauseGame: () => Promise<void>;
+  abandonGame: () => void;
   resumeGame: (state: ActiveGameState) => void;
   endGame: () => Promise<GameRecord | null>;
   clearAnimation: () => void;
@@ -56,7 +58,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const setsWon: Record<string, number> = {};
 
     for (const pid of config.playerIds) {
-      scores[pid] = startingScore;
+      scores[pid] = config.playerStartingScores?.[pid] ?? startingScore;
       legsWon[pid] = 0;
       setsWon[pid] = 0;
     }
@@ -68,6 +70,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       gameType: config.gameType,
       format: config.format,
       startingScore,
+      playerStartingScores: config.playerStartingScores,
       playerIds: config.playerIds,
       teams: config.teams,
       scores,
@@ -366,6 +369,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const paused = { ...game, pausedAt: new Date().toISOString() };
     await upsertPausedGame(paused).catch(console.error);
     set({ game: null, completedLegs: [] });
+  },
+
+  abandonGame: () => {
+    set({ game: null, completedLegs: [], showAnimation: null, pendingCricketFinish: null });
   },
 
   resumeGame: (state: ActiveGameState) => {

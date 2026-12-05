@@ -36,7 +36,7 @@ function DoublePicker({ remaining, title, onPick, onCancel }: DoublePickerProps)
           <button
             key={d.seg}
             onPointerDown={() => onPick(d.seg)}
-            className={`h-11 rounded-xl text-sm font-bold touch-manipulation active:scale-95 transition-transform
+            className={`h-11 rounded-xl text-sm font-semibold touch-manipulation transition-transform
               ${d.seg === 50 ? 'col-span-5 bg-accent/20 text-accent border border-accent/50' : 'bg-surface2 text-text-primary active:bg-accent active:text-black'}`}
           >
             {d.label}
@@ -64,7 +64,7 @@ function DartsCountPicker({ onPick, onCancel }: { onPick: (n: number) => void; o
           <button
             key={n}
             onPointerDown={() => onPick(n)}
-            className="h-16 rounded-xl text-2xl font-black bg-surface2 text-text-primary active:bg-accent active:text-black touch-manipulation active:scale-95 transition-transform"
+            className="h-16 rounded-xl text-2xl font-semibold bg-surface2 text-text-primary active:bg-accent active:text-black touch-manipulation transition-transform"
           >
             {n}
           </button>
@@ -145,7 +145,7 @@ export function TotalScoreInput() {
     return (
       <div className="w-full flex flex-col items-center gap-4 px-2">
         <div className="bg-surface2 rounded-2xl px-6 py-3 text-center">
-          <span className="text-4xl font-black text-accent tabular">{pendingScore}</span>
+          <span className="text-4xl font-semibold text-accent tabular">{pendingScore}</span>
           <span className="text-text-secondary text-sm ml-2">uitgegooid</span>
         </div>
         <DartsCountPicker
@@ -161,7 +161,7 @@ export function TotalScoreInput() {
     return (
       <div className="w-full flex flex-col items-center gap-4 px-2">
         <div className="bg-surface2 rounded-2xl px-6 py-3 text-center">
-          <span className="text-4xl font-black text-accent tabular">{pendingScore}</span>
+          <span className="text-4xl font-semibold text-accent tabular">{pendingScore}</span>
           <span className="text-text-secondary text-sm ml-2">uitgoooien</span>
         </div>
         <DoublePicker
@@ -186,13 +186,13 @@ export function TotalScoreInput() {
         onConfirm={handleConfirm}
         onBust={handleBust}
         maxValue={180}
-        confirmLabel={numVal === remaining && isInCheckoutRange ? 'Uitgoooien ✓' : 'Bevestig'}
+        confirmLabel={numVal === remaining && isInCheckoutRange ? 'Uitgoooien' : 'Bevestig'}
       />
 
       {/* Dubbels-pad — altijd zichtbaar in checkout-bereik */}
       {isInCheckoutRange && (
         <div className="w-full max-w-xs">
-          <p className="text-text-secondary text-xs text-center mb-2 uppercase tracking-wider">
+          <p className="text-text-secondary text-xs text-center mb-2">
             Direct uitgoooien op dubbel
           </p>
           <DoublePicker

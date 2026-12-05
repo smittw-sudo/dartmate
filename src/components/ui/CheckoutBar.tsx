@@ -15,7 +15,7 @@ export function CheckoutBar({ score, suggestion }: CheckoutBarProps) {
     return (
       <div className="flex items-center gap-2 px-4 py-2 bg-warning/20 rounded-xl text-warning text-sm">
         <AlertTriangle size={16} />
-        <span>Bogey-getal! Geen uitgooi mogelijk.</span>
+        <span>Bogey-getal, geen uitgooi mogelijk</span>
       </div>
     );
   }
@@ -26,7 +26,7 @@ export function CheckoutBar({ score, suggestion }: CheckoutBarProps) {
     <div className="flex items-center gap-3 px-4 py-2 bg-accent/10 border border-accent/30 rounded-xl">
       <div className="flex-1">
         <div className="flex items-center gap-2">
-          <span className="text-accent font-bold text-sm">
+          <span className="text-accent font-semibold text-sm">
             {formatRoute(suggestion.primaryRoute)}
           </span>
           {suggestion.isPreferred && (

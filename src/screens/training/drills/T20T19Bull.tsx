@@ -55,7 +55,7 @@ export function T20T19Bull() {
           <div className="space-y-4">
             <div className="bg-surface rounded-2xl p-6 text-center">
               <p className="text-text-secondary text-sm mb-1">Hits</p>
-              <p className="text-6xl font-black text-accent">{hits}</p>
+              <p className="text-6xl font-semibold text-accent">{hits}</p>
               <p className="text-text-secondary text-sm mt-1">van {maxHits} mogelijk</p>
             </div>
             <Button variant="primary" size="lg" fullWidth onPointerDown={restart}>Opnieuw</Button>
@@ -67,11 +67,11 @@ export function T20T19Bull() {
               <div className="flex justify-between mb-2">
                 <div>
                   <p className="text-text-secondary text-xs">Doel</p>
-                  <p className="text-5xl font-black text-accent">{ZONES[zoneIdx]}</p>
+                  <p className="text-5xl font-semibold text-accent">{ZONES[zoneIdx]}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-text-secondary text-xs">Ronde · Hits</p>
-                  <p className="text-3xl font-black text-text-primary">{round}/{ROUNDS} · {hits}</p>
+                  <p className="text-3xl font-semibold text-text-primary">{round}/{ROUNDS} · {hits}</p>
                 </div>
               </div>
               <div className="flex gap-2">
@@ -84,15 +84,15 @@ export function T20T19Bull() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 onPointerDown={() => register(true)}
-                className="h-28 bg-accent rounded-2xl text-black font-black text-2xl active:scale-95 transition-transform touch-manipulation"
+                className="h-28 bg-accent rounded-2xl text-black font-semibold text-2xl transition-transform touch-manipulation"
               >
-                ✓ Raak
+                Raak
               </button>
               <button
                 onPointerDown={() => register(false)}
-                className="h-28 bg-surface2 rounded-2xl text-text-primary font-black text-2xl active:scale-95 transition-transform touch-manipulation"
+                className="h-28 bg-surface2 rounded-2xl text-text-primary font-semibold text-2xl transition-transform touch-manipulation"
               >
-                ✗ Mis
+                Mis
               </button>
             </div>
 

@@ -53,7 +53,7 @@ export function FirstNineTracker() {
           <div className="space-y-4">
             <div className="bg-surface rounded-2xl p-6 text-center">
               <p className="text-text-secondary text-sm mb-1">First-9 Gemiddelde</p>
-              <p className="text-6xl font-black text-accent">{Math.round(avg)}</p>
+              <p className="text-6xl font-semibold text-accent">{Math.round(avg)}</p>
               <p className="text-text-secondary text-sm mt-1">per 9 pijlen</p>
             </div>
             <div className="bg-surface rounded-2xl p-4 space-y-1">
@@ -73,11 +73,11 @@ export function FirstNineTracker() {
               <div className="flex justify-between mb-2">
                 <div>
                   <p className="text-text-secondary text-xs">Ronde</p>
-                  <p className="text-4xl font-black text-accent">{round}/{ROUNDS}</p>
+                  <p className="text-4xl font-semibold text-accent">{round}/{ROUNDS}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-text-secondary text-xs">Lopend gemiddelde</p>
-                  <p className="text-4xl font-black text-text-primary">{scores.length > 0 ? Math.round(avg) : '—'}</p>
+                  <p className="text-4xl font-semibold text-text-primary">{scores.length > 0 ? Math.round(avg) : '—'}</p>
                 </div>
               </div>
               <p className="text-text-secondary text-xs">Gooi 9 pijlen op T20/T19. Vul totale score in.</p>
@@ -86,24 +86,24 @@ export function FirstNineTracker() {
             {/* Score display */}
             <div className="bg-surface rounded-2xl p-4 text-center">
               <p className="text-text-secondary text-xs mb-1">Score deze ronde</p>
-              <p className="text-5xl font-black text-text-primary tabular min-h-[60px]">{input || '—'}</p>
+              <p className="text-5xl font-semibold text-text-primary tabular min-h-[60px]">{input || '—'}</p>
             </div>
 
             {/* Numpad */}
             <div className="grid grid-cols-3 gap-2">
               {['1','2','3','4','5','6','7','8','9'].map(d => (
                 <button key={d} onPointerDown={() => handleDigit(d)}
-                  className="h-14 bg-surface rounded-xl text-xl font-bold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">
+                  className="h-14 bg-surface rounded-xl text-xl font-semibold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">
                   {d}
                 </button>
               ))}
               <div />
               <button onPointerDown={() => handleDigit('0')}
-                className="h-14 bg-surface rounded-xl text-xl font-bold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">
+                className="h-14 bg-surface rounded-xl text-xl font-semibold text-text-primary active:bg-accent active:text-black transition-colors touch-manipulation">
                 0
               </button>
               <button onPointerDown={handleDelete}
-                className="h-14 bg-surface rounded-xl text-xl font-bold text-text-secondary active:bg-surface2 transition-colors touch-manipulation">
+                className="h-14 bg-surface rounded-xl text-xl font-semibold text-text-secondary active:bg-surface2 transition-colors touch-manipulation">
                 ⌫
               </button>
             </div>

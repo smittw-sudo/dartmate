@@ -71,22 +71,21 @@ function CelebrationOverlay({
       onPointerDown={onDismiss}
     >
       <motion.div
-        className="bg-surface rounded-3xl p-8 mx-6 text-center shadow-2xl"
-        initial={{ scale: 0.6, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.6, opacity: 0 }}
-        transition={{ type: 'spring', damping: 18, stiffness: 260 }}
+        className="bg-surface rounded-3xl p-8 mx-6 text-center"
+        initial={{ scale: 0.96, opacity: 0, y: 8 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.98, opacity: 0 }}
+        transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
       >
-        <div className="text-6xl mb-3">🏆</div>
-        <h2 className="text-2xl font-black text-accent mb-2">Nieuw persoonlijk record!</h2>
+        <h2 className="text-2xl font-semibold text-accent mb-2">Nieuw persoonlijk record</h2>
         {data.oldPR !== undefined ? (
           <p className="text-text-secondary text-base">
             <span className="line-through opacity-50">{data.oldPR}</span>
             {' '}
-            <span className="text-accent font-black text-xl">{arrow} {data.newPR}</span>
+            <span className="text-accent font-semibold text-xl">{arrow} {data.newPR}</span>
           </p>
         ) : (
-          <p className="text-accent font-black text-xl">{data.newPR}</p>
+          <p className="text-accent font-semibold text-xl">{data.newPR}</p>
         )}
         <p className="text-text-secondary text-xs mt-4">Tik om verder te gaan</p>
       </motion.div>
@@ -134,7 +133,7 @@ export function DrillShell({ drillId, children }: DrillShellProps) {
             <ArrowLeft size={24} className="text-text-primary" />
           </button>
           <div className="flex-1">
-            <h1 className="text-xl font-bold text-text-primary leading-tight">{def.title}</h1>
+            <h1 className="text-xl font-semibold text-text-primary leading-tight">{def.title}</h1>
             <p className="text-text-secondary text-xs">
               {selectedPlayer ? `${selectedPlayer.nickname || selectedPlayer.name} · ` : ''}{def.subtitle}
             </p>
@@ -142,7 +141,7 @@ export function DrillShell({ drillId, children }: DrillShellProps) {
           {pr !== undefined && (
             <div className="flex items-center gap-1 bg-surface rounded-xl px-3 py-1.5">
               <Trophy size={14} className="text-accent" />
-              <span className="text-accent text-sm font-bold tabular">{pr}</span>
+              <span className="text-accent text-sm font-semibold tabular">{pr}</span>
             </div>
           )}
         </div>

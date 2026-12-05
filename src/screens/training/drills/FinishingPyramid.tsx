@@ -110,7 +110,7 @@ export function FinishingPyramid() {
                 onPointerDown={registerHit}
                 className="h-24 bg-accent rounded-2xl text-black font-semibold text-xl transition-transform touch-manipulation"
               >
-                Uitgegoooid<br /><span className="text-sm font-normal">+1 → volgende</span>
+                Uitgegooid<br /><span className="text-sm font-normal">+1 → volgende</span>
               </button>
               <button
                 onPointerDown={registerMiss}

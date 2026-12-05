@@ -46,7 +46,7 @@ function H2HCard({ record, players, hideSuffix = false }: { record: H2HRecord; p
                 {record.player2Wins}
               </span>
             </div>
-            <div className="text-text-secondary text-xs mt-0.5">{record.gamesPlayed} potjes</div>
+            <div className="text-text-secondary text-xs mt-0.5">{record.gamesPlayed} {record.gamesPlayed === 1 ? 'potje' : 'potjes'}</div>
           </div>
 
           <div className="flex flex-col items-center gap-1 min-w-[52px]">

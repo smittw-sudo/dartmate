@@ -102,7 +102,7 @@ export function PlayersScreen() {
                 )}
               </div>
               <div className="text-text-secondary text-sm">
-                {p.stats.gamesPlayed} potjes · {getWinPercentage(p.stats)}% gewonnen · avg {getRecentAverageFromStats(p.stats).toFixed(1)}
+                {p.stats.gamesPlayed} {p.stats.gamesPlayed === 1 ? 'potje' : 'potjes'} · {getWinPercentage(p.stats)}% gewonnen · avg {getRecentAverageFromStats(p.stats).toFixed(1)}
               </div>
             </div>
             <ChevronRight size={20} className="text-text-secondary" />

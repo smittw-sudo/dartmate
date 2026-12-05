@@ -30,7 +30,7 @@ interface GameStore {
   startGame: (config: GameConfig) => void;
   submitVisit: (darts: DartThrow[], options?: { checkoutDouble?: number; dartsCount?: number }) => void;
   submitCricketHits: (hits: number) => void;
-  submitCricketVisit: (entries: { target: CricketTarget; hits: number }[]) => void;
+  submitCricketVisit: (entries: { target: CricketTarget; hits: number }[], dartsCount?: number) => void;
   confirmCricketFinish: (dartsCount: number) => void;
   bustCurrentVisit: () => void;
   undoLastVisit: () => void;
@@ -42,6 +42,22 @@ interface GameStore {
   endGame: () => Promise<GameRecord | null>;
   clearAnimation: () => void;
   setGame: (state: ActiveGameState) => void;
+}
+
+// ── Automatisch opslaan ──────────────────────────────────────────────────────
+// Een lopend potje wordt na elke beurt als 'lopend potje' bewaard, zodat het
+// terugkomt als de app herlaadt of op de iPad wordt afgesloten.
+let autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
+function cancelAutoSave() {
+  if (autoSaveTimer) clearTimeout(autoSaveTimer);
+  autoSaveTimer = null;
+}
+function scheduleAutoSave(game: ActiveGameState, completedLegs: LegRecord[]) {
+  cancelAutoSave();
+  autoSaveTimer = setTimeout(() => {
+    autoSaveTimer = null;
+    upsertPausedGame({ ...game, completedLegs, pausedAt: new Date().toISOString() }).catch(() => {});
+  }, 400);
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
@@ -87,6 +103,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
       legStartTime: Date.now(),
       gameStartTime: Date.now(),
       cricketProgress: isCricket ? initCricketProgress(config.playerIds) : undefined,
+      legsToWinSet: config.legsToWinSet,
+      setsToWin: config.setsToWin,
       isGameOver: false,
       winnerId: null,
     };
@@ -154,7 +172,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
       // Check game over
       const setsEnabled = getSetsEnabled(game.format);
-      const legTarget = getLegTarget(game.format, game.format === 'competition' ? 4 : 0);
+      const legTarget = getLegTarget(game.format, game.legsToWinSet || 4);
 
       let gameOver = false;
       let winnerId: string | null = null;
@@ -164,7 +182,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
         if (newLegsWon[legWinner] >= legTarget) {
           newSetsWon[legWinner] = (newSetsWon[legWinner] ?? 0) + 1;
           newState = { ...newState, setsWon: newSetsWon };
-          const setTarget = game.format === 'competition' ? 1 : 1;
+          const setTarget = game.setsToWin || 1;
+          if (newSetsWon[legWinner] < setTarget) {
+            // Set gewonnen maar potje nog niet: legs weer op 0 voor de volgende set
+            const resetLegs: Record<string, number> = {};
+            for (const pid of game.playerIds) resetLegs[pid] = 0;
+            newState = { ...newState, legsWon: resetLegs, currentSet: game.currentSet + 1 };
+          }
           if (newSetsWon[legWinner] >= setTarget) {
             gameOver = true;
             winnerId = legWinner;
@@ -194,18 +218,19 @@ export const useGameStore = create<GameStore>((set, get) => ({
         return;
       }
 
-      // Start new leg
-      const legLoser = game.playerIds.find(id => id !== legWinner) ?? game.playerIds[0];
-      const newFirstIdx = game.playerIds.indexOf(legLoser);
+      // Start new leg: om en om beginnen, ieder op zijn eigen vertrekpunt (handicap)
+      const prevStarterIdx = Math.max(0, game.playerIds.indexOf(game.firstPlayerThisLeg));
+      const newFirstIdx = (prevStarterIdx + 1) % game.playerIds.length;
+      const nextStarter = game.playerIds[newFirstIdx];
       const newScores: Record<string, number> = {};
-      for (const pid of game.playerIds) newScores[pid] = game.startingScore;
+      for (const pid of game.playerIds) newScores[pid] = game.playerStartingScores?.[pid] ?? game.startingScore;
 
       newState = {
         ...newState,
         scores: newScores,
         currentLeg: game.currentLeg + 1,
         currentPlayerIndex: newFirstIdx,
-        firstPlayerThisLeg: legLoser,
+        firstPlayerThisLeg: nextStarter,
         visits: [],
         currentVisitDarts: [],
         legStartTime: Date.now(),
@@ -252,7 +277,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ game: newState });
   },
 
-  submitCricketVisit: (entries: { target: CricketTarget; hits: number }[]) => {
+  submitCricketVisit: (entries: { target: CricketTarget; hits: number }[], dartsCount?: number) => {
     const { game } = get();
     if (!game) return;
 
@@ -264,7 +289,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     // Create a Visit record for this cricket turn so darts are tracked
     const hitsCount = entries.filter(e => e.hits > 0).length;
-    const dartsUsed = hitsCount === 0 ? 3 : hitsCount; // miss = assume 3 darts thrown
+    const dartsUsed = dartsCount ?? (hitsCount === 0 ? 3 : hitsCount); // miss = assume 3 darts thrown
     const cricketVisit: Visit = {
       playerId: currentPlayerId,
       darts: [],
@@ -272,6 +297,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       remainingAfter: 0,
       isBust: false,
       dartsCount: dartsUsed,
+      cricketBefore: game.cricketProgress,
     };
     const stateWithVisit = { ...newState, visits: [...game.visits, cricketVisit] };
 
@@ -313,8 +339,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
       set({ showAnimation: 'legWon', animationData: winnerId ?? '' });
     }
 
+    const legsWon = { ...game.legsWon };
+    if (winnerId) legsWon[winnerId] = (legsWon[winnerId] ?? 0) + 1;
+
     set({
-      game: { ...game, visits, isGameOver: true, winnerId },
+      game: { ...game, visits, legsWon, isGameOver: true, winnerId },
       completedLegs: [...completedLegs, leg],
       pendingCricketFinish: null,
     });
@@ -360,23 +389,34 @@ export const useGameStore = create<GameStore>((set, get) => ({
     // Restore player index
     const prevIdx = (game.currentPlayerIndex - 1 + game.playerIds.length) % game.playerIds.length;
 
-    set({ game: { ...game, visits, scores: newScores, currentPlayerIndex: prevIdx, currentVisitDarts: [] } });
+    // Cricket: zet de raakschoten terug naar de stand van vóór de beurt
+    const cricketProgress = lastVisit.cricketBefore ?? game.cricketProgress;
+
+    set({
+      game: { ...game, visits, scores: newScores, cricketProgress, currentPlayerIndex: prevIdx, currentVisitDarts: [] },
+      pendingCricketFinish: null,
+    });
   },
 
   pauseGame: async () => {
     const { game } = get();
     if (!game) return;
-    const paused = { ...game, pausedAt: new Date().toISOString() };
+    cancelAutoSave();
+    const paused = { ...game, completedLegs: get().completedLegs, pausedAt: new Date().toISOString() };
     await upsertPausedGame(paused).catch(console.error);
     set({ game: null, completedLegs: [] });
   },
 
   abandonGame: () => {
+    const { game } = get();
+    cancelAutoSave();
+    if (game) removePausedGame(game.gameId).catch(() => {});
     set({ game: null, completedLegs: [], showAnimation: null, pendingCricketFinish: null });
   },
 
   resumeGame: (state: ActiveGameState) => {
-    set({ game: state, completedLegs: [], showAnimation: null });
+    const { completedLegs, ...rest } = state;
+    set({ game: rest, completedLegs: completedLegs ?? [], showAnimation: null });
   },
 
   endGame: async () => {
@@ -397,10 +437,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
       winnerId: game.winnerId ?? null,
       isComplete: true,
       pausedState: null,
-      legsToWinSet: 0,
-      setsToWin: 0,
+      legsToWinSet: game.legsToWinSet ?? 0,
+      setsToWin: game.setsToWin ?? 0,
     };
 
+    cancelAutoSave();
     await upsertGame(record).catch(console.error);
     await removePausedGame(game.gameId).catch(() => {});
 
@@ -416,3 +457,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ game: state });
   },
 }));
+
+useGameStore.subscribe((state, prev) => {
+  const g = state.game;
+  if (!g || g.isGameOver || state.pendingCricketFinish) return;
+  if (g === prev.game && state.completedLegs === prev.completedLegs) return;
+  if (g.visits.length === 0 && state.completedLegs.length === 0) return; // nog niets gegooid
+  scheduleAutoSave(g, state.completedLegs);
+});

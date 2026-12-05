@@ -83,7 +83,12 @@ function DartsCountPicker({ onPick, onCancel }: { onPick: (n: number) => void; o
 type Step = 'none' | 'askDouble' | 'askDarts';
 
 export function TotalScoreInput() {
-  const [value, setValue] = useState('0');
+  const [value, setValueRaw] = useState('0');
+  const [typed, setTyped] = useState(false); // is er echt iets ingetikt (ook een 0)?
+  const setValue = (v: string) => { setValueRaw(v); setTyped(false); };
+  // Een 0 telt als ingetikt als op de 0-toets is gedrukt terwijl er nog niets stond
+  // (wissen tot 0 telt niet, zodat je niet per ongeluk een 0 bevestigt)
+  const typeValue = (v: string) => { setTyped(v === '0' && value === '0'); setValueRaw(v); };
   const [step, setStep] = useState<Step>('none');
   const [pendingScore, setPendingScore] = useState(0);
   const [pendingDouble, setPendingDouble] = useState<number | null>(null);
@@ -110,7 +115,12 @@ export function TotalScoreInput() {
 
   const handleConfirm = () => {
     const score = parseInt(value, 10);
-    if (!score || score === 0) return;
+    if (score === 0) {
+      // Een 0 (alle pijlen mis) telt alleen als die echt is ingetikt
+      if (typed) doSubmit(0, undefined, 3);
+      return;
+    }
+    if (!score) return;
     if (!isValidX01Score(score)) return;
 
     if (score > remaining) {
@@ -162,7 +172,7 @@ export function TotalScoreInput() {
       <div className="w-full flex flex-col items-center gap-4 px-2">
         <div className="bg-surface2 rounded-2xl px-6 py-3 text-center">
           <span className="text-4xl font-semibold text-accent tabular">{pendingScore}</span>
-          <span className="text-text-secondary text-sm ml-2">uitgoooien</span>
+          <span className="text-text-secondary text-sm ml-2">uitgooien</span>
         </div>
         <DoublePicker
           remaining={remaining}
@@ -182,18 +192,18 @@ export function TotalScoreInput() {
 
       <NumericPad
         value={value}
-        onChange={setValue}
+        onChange={typeValue}
         onConfirm={handleConfirm}
         onBust={handleBust}
         maxValue={180}
-        confirmLabel={numVal === remaining && isInCheckoutRange ? 'Uitgoooien' : 'Bevestig'}
+        confirmLabel={numVal === remaining && isInCheckoutRange ? 'Uitgooien' : 'Bevestig'}
       />
 
       {/* Dubbels-pad — altijd zichtbaar in checkout-bereik */}
       {isInCheckoutRange && (
         <div className="w-full max-w-xs">
           <p className="text-text-secondary text-xs text-center mb-2">
-            Direct uitgoooien op dubbel
+            Direct uitgooien op dubbel
           </p>
           <DoublePicker
             remaining={remaining}
